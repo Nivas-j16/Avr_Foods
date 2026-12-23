@@ -1,4 +1,4 @@
-﻿import re
+import re
 from datetime import timedelta
 from unittest import mock
 
@@ -9,7 +9,7 @@ from rest_framework.test import APITestCase
 
 from apps.authentication.models import EmailCode
 from apps.users.models import Role, User
-from common.testing import PASSWORD, make_user
+from common.testing import PASSWORD, make_user, seed_test_data
 
 EMAIL = "owner@avrfoods.test"
 
@@ -27,7 +27,7 @@ class EmailCodeTests(APITestCase):
         self._rate.start()
         self.addCleanup(self._rate.stop)
         from django.core.management import call_command
-        call_command("seed_initial_data", verbosity=0)
+        seed_test_data()
         self.user = make_user("owner", "staff", email=EMAIL)
 
     def request(self, email, purpose):
@@ -152,7 +152,7 @@ class SignupTests(APITestCase):
         self._rate.start()
         self.addCleanup(self._rate.stop)
         from django.core.management import call_command
-        call_command("seed_initial_data", verbosity=0)
+        seed_test_data()
 
     def signup(self, **overrides):
         body = {
@@ -184,30 +184,44 @@ class SignupTests(APITestCase):
         self.assertEqual(resp.status_code, 401)
         self.assertNotIn("Verify", str(resp.data))
 
-    def test_verify_then_wait_for_approval_then_activate_and_sign_in(self):
+    def test_verified_signup_is_super_admin_and_signs_in_without_approval(self):
         self.signup()
         code = re.search(r"code is: (\d{6})", mail.outbox[-1].body).group(1)
         ok = self.client.post("/api/auth/signup/verify/", {"email": "new.staff@avrfoods.test", "code": code}, format="json")
         self.assertEqual(ok.status_code, 200, ok.content)
-        self.assertTrue(User.objects.get(email="new.staff@avrfoods.test").email_verified)
+        self.assertIn("You can now sign in", str(ok.data))
+        user = User.objects.get(email="new.staff@avrfoods.test")
+        self.assertTrue(user.email_verified)
+        self.assertTrue(user.is_active)
+        self.assertEqual(user.role.code, "super_admin")
 
-        waiting = self.client.post("/api/auth/login/", {"email": "new.staff@avrfoods.test", "password": "BrandNew!Pass99"}, format="json")
-        self.assertIn("waiting for approval", str(waiting.data))
-
-        admin = make_user("approver", "admin")
-        token = self.client.post("/api/auth/login/", {"email": "approver@avrfoods.test", "password": PASSWORD}, format="json").data["access"]
-        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
-        new_user = User.objects.get(email="new.staff@avrfoods.test")
-        no_role = self.client.post(f"/api/users/{new_user.pk}/activate/")
-        self.assertEqual(no_role.status_code, 400)
-        role = Role.objects.get(code="sales_manager")
-        self.client.patch(f"/api/users/{new_user.pk}/", {"role": role.pk}, format="json")
-        self.assertEqual(self.client.post(f"/api/users/{new_user.pk}/activate/").status_code, 200)
-
-        self.client.credentials()
         signed_in = self.client.post("/api/auth/login/", {"email": "new.staff@avrfoods.test", "password": "BrandNew!Pass99"}, format="json")
         self.assertEqual(signed_in.status_code, 200, signed_in.content)
-        self.assertEqual(signed_in.data["user"]["role"]["code"], "sales_manager")
+        self.assertEqual(signed_in.data["user"]["role"]["code"], "super_admin")
+        self.assertTrue(user.has_module_action("users", "delete"))
+
+    def test_deactivated_account_is_told_why_after_correct_password(self):
+        user = make_user("gone", "super_admin")
+        user.email_verified = True
+        user.is_active = False
+        user.save()
+        resp = self.client.post("/api/auth/login/", {"email": "gone@avrfoods.test", "password": PASSWORD}, format="json")
+        self.assertEqual(resp.status_code, 401)
+        self.assertIn("deactivated", str(resp.data))
+
+    def test_user_created_by_admin_defaults_to_super_admin(self):
+        admin = make_user("boss", "super_admin")
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + self.client.post(
+            "/api/auth/login/", {"email": admin.email, "password": PASSWORD}, format="json").data["access"])
+        resp = self.client.post("/api/users/", {"email": "Clerk@AVRfoods.test", "first_name": "Clerk", "password": "Another!Pass77"}, format="json")
+        self.assertEqual(resp.status_code, 201, resp.content)
+        self.assertEqual(User.objects.get(email="clerk@avrfoods.test").role.code, "super_admin")
+
+    def test_app_seed_creates_only_the_super_admin_role(self):
+        from django.core.management import call_command
+        Role.objects.exclude(code="super_admin").delete()
+        call_command("seed_initial_data", verbosity=0)
+        self.assertEqual(list(Role.objects.values_list("code", flat=True)), ["super_admin"])
 
     def test_wrong_code_rejected(self):
         self.signup()

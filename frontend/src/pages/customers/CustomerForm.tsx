@@ -180,7 +180,7 @@ export function CustomerForm() {
             <Input inputMode="numeric" {...register('payment_terms_days')} />
           </Field>
           <label className="flex items-center gap-2 text-sm text-stone-700">
-            <input type="checkbox" className="h-4 w-4 accent-maroon" {...register('is_active')} />
+            <input type="checkbox" className="h-4 w-4 accent-forest" {...register('is_active')} />
             Customer account is active
           </label>
         </Card>
@@ -221,7 +221,7 @@ export function CustomerForm() {
                 </Field>
                 <div className="flex items-end justify-between gap-3 pb-2">
                   <label className="flex items-center gap-2 text-sm text-stone-700">
-                    <input type="checkbox" className="h-4 w-4 accent-maroon" {...register(`addresses.${index}.is_default_delivery`)} />
+                    <input type="checkbox" className="h-4 w-4 accent-forest" {...register(`addresses.${index}.is_default_delivery`)} />
                     Default delivery
                   </label>
                   <Button type="button" variant="ghost" onClick={() => addresses.remove(index)}>Remove</Button>

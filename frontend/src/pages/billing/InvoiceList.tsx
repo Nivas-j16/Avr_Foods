@@ -77,7 +77,7 @@ export function InvoiceList() {
                   return (
                     <tr key={inv.id} className="hover:bg-cream/60">
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
-                        <Link to={`/billing/${inv.id}`} className="text-maroon hover:underline">{inv.invoice_number ?? `Draft #${inv.id}`}</Link>
+                        <Link to={`/billing/${inv.id}`} className="text-forest hover:underline">{inv.invoice_number ?? `Draft #${inv.id}`}</Link>
                       </td>
                       <td className="px-4 py-3 text-stone-800">{inv.customer_name}</td>
                       <td className="px-4 py-3 text-stone-600">{formatDate(inv.invoice_date)}</td>

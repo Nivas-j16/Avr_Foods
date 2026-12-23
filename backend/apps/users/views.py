@@ -6,6 +6,7 @@ from apps.audit_logs.services import log_action
 from common.permissions import ModulePermission
 
 from .models import MODULES, Role, User
+from .roles import super_admin_role
 from .serializers import RoleSerializer, UserSerializer
 
 
@@ -40,9 +41,9 @@ class UserViewSet(viewsets.ModelViewSet):
         if not user.email_verified:
             return Response({"detail": "This user has not verified their email yet."}, status=400)
         if user.role is None:
-            return Response({"detail": "Assign a role before approving this account."}, status=400)
+            user.role = super_admin_role()  # single-role setup
         user.is_active = True
-        user.save(update_fields=["is_active"])
+        user.save(update_fields=["is_active", "role"])
         log_action(request.user, "activate", user)
         return Response(self.get_serializer(user).data)
 

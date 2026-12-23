@@ -183,7 +183,7 @@ export function EmployeeList() {
             {Object.entries(DEPARTMENTS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </Select>
           <label className="flex items-center gap-2 text-sm text-stone-700">
-            <input type="checkbox" className="h-4 w-4 accent-maroon" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
+            <input type="checkbox" className="h-4 w-4 accent-forest" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
             Show archived
           </label>
         </div>
@@ -376,12 +376,12 @@ export function AttendancePage() {
         <Card className="overflow-x-auto">
           <table className="min-w-full border-collapse text-xs">
             <thead>
-              <tr className="bg-maroon text-cream">
-                <th className="sticky left-0 z-10 bg-maroon px-3 py-2 text-left">Employee</th>
+              <tr className="bg-forest text-cream">
+                <th className="sticky left-0 z-10 bg-forest px-3 py-2 text-left">Employee</th>
                 {dayList.map((d) => {
                   const wd = new Date(year, monthNum - 1, d).getDay()
                   return (
-                    <th key={d} className={cn('w-8 px-0.5 py-1 text-center font-medium', wd === 0 && 'bg-maroon-dark')}>
+                    <th key={d} className={cn('w-8 px-0.5 py-1 text-center font-medium', wd === 0 && 'bg-forest-dark')}>
                       <div>{d}</div>
                       <div className="text-[10px] opacity-70">{'SMTWTFS'[wd]}</div>
                     </th>
@@ -415,7 +415,7 @@ export function AttendancePage() {
                           className={cn(
                             'h-7 w-7 rounded text-[11px] font-semibold transition',
                             mark ? MARK_CLASS[mark] : 'bg-stone-50 text-stone-300',
-                            canEdit ? 'hover:ring-2 hover:ring-maroon/30' : 'cursor-not-allowed opacity-50',
+                            canEdit ? 'hover:ring-2 hover:ring-forest/30' : 'cursor-not-allowed opacity-50',
                           )}
                         >
                           {mark ?? '·'}
@@ -427,7 +427,7 @@ export function AttendancePage() {
                   <td className="px-2 text-center font-semibold text-red-600">{row.summary.absent}</td>
                   <td className="px-2 text-center font-semibold text-amber-700">{row.summary.half_day}</td>
                   <td className="px-2 text-center font-semibold text-sky-700">{row.summary.leave}</td>
-                  <td className="px-2 text-center font-semibold text-maroon">{Number(row.summary.worked_days)}</td>
+                  <td className="px-2 text-center font-semibold text-forest">{Number(row.summary.worked_days)}</td>
                 </tr>
               ))}
             </tbody>

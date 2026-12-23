@@ -1,4 +1,4 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 
 from django.core.management import call_command
 from rest_framework.test import APITestCase
@@ -6,6 +6,7 @@ from rest_framework.test import APITestCase
 from apps.customers.models import Customer
 from apps.products.models import Product, ProductCategory, ProductPriceHistory
 from apps.users.models import Role, User
+from common.testing import seed_test_data
 
 
 def make_user(username, role_code=None, password="StrongPass!234"):
@@ -17,7 +18,7 @@ def make_user(username, role_code=None, password="StrongPass!234"):
 class BaseAPITest(APITestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("seed_initial_data", verbosity=0)
+        seed_test_data()
 
     def login(self, user, password="StrongPass!234"):
         resp = self.client.post("/api/auth/login/", {"email": user.email, "password": password}, format="json")

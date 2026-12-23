@@ -51,7 +51,7 @@ class LoginSerializer(TokenObtainPairSerializer):
                 if not candidate.email_verified:
                     raise AuthenticationFailed("Verify your email first. Enter the code we emailed you.")
                 if not candidate.is_active:
-                    raise AuthenticationFailed("Your account is waiting for approval from an administrator.")
+                    raise AuthenticationFailed("This account has been deactivated. Ask an administrator to reactivate it.")
             raise
         user = self.user
         LoginHistory.objects.create(

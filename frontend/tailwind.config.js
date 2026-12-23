@@ -4,18 +4,27 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Brand theme: forest green (primary), maroon (accent), cream and ivory (surfaces).
+        forest: {
+          DEFAULT: '#14532D',
+          dark: '#0B3D20',
+          light: '#2E7D32',
+          mist: '#E9F0DA',
+        },
         maroon: {
-          DEFAULT: '#7A1F2B',
-          dark: '#5C1520',
+          DEFAULT: '#8B1E2D',
+          dark: '#6A1522',
           light: '#A8485A',
         },
         cream: {
-          DEFAULT: '#F7F0E1',
-          dark: '#EBDFC6',
+          DEFAULT: '#F8F3E6',
+          dark: '#ECE3CC',
         },
+        ivory: '#FFFDF7',
+        leaf: '#F1EDCF',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Poppins', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
     },
   },

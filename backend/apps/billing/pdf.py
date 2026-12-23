@@ -25,7 +25,9 @@ GRID = colors.HexColor("#D6CFC2")
 
 _BUNDLED = os.path.join(django_settings.BASE_DIR, "assets", "fonts")
 FONT_CANDIDATES = [
-    # Bundled DejaVu Sans (free licence, see assets/fonts/LICENSE): same output on every server.
+    # Bundled Poppins (brand font, SIL OFL, see assets/fonts/OFL-Poppins.txt); it includes the rupee sign.
+    (os.path.join(_BUNDLED, "Poppins-Regular.ttf"), os.path.join(_BUNDLED, "Poppins-Bold.ttf")),
+    # Bundled DejaVu Sans (free licence, see assets/fonts/LICENSE) as a fallback.
     (os.path.join(_BUNDLED, "DejaVuSans.ttf"), os.path.join(_BUNDLED, "DejaVuSans-Bold.ttf")),
     (r"C:\Windows\Fonts\arial.ttf", r"C:\Windows\Fonts\arialbd.ttf"),
     ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),

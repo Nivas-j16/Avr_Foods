@@ -77,7 +77,7 @@ export function RawMaterialList() {
                       <td className="px-4 py-3 text-right tabular-nums">{Number(m.gst_percent)}%</td>
                       <td className="px-4 py-3"><Badge tone={m.is_active ? 'green' : 'stone'}>{m.is_active ? 'Active' : 'Inactive'}</Badge></td>
                       <td className="px-4 py-3 text-right">
-                        <Link to={`/raw-materials/${m.id}/edit`} className="mr-2 text-maroon hover:underline">Edit</Link>
+                        <Link to={`/raw-materials/${m.id}/edit`} className="mr-2 text-forest hover:underline">Edit</Link>
                         <button className="text-stone-500 hover:underline" onClick={() => toggle(m)}>{m.is_active ? 'Deactivate' : 'Activate'}</button>
                       </td>
                     </tr>
@@ -160,7 +160,7 @@ export function RawMaterialForm() {
           <Field label="GST %" error={errors.gst_percent?.message}><Input inputMode="decimal" {...register('gst_percent')} /></Field>
           <Field label="Minimum stock level" error={errors.minimum_stock_level?.message}><Input inputMode="decimal" {...register('minimum_stock_level')} /></Field>
           <label className="flex items-center gap-2 self-end pb-2 text-sm text-stone-700">
-            <input type="checkbox" className="h-4 w-4 accent-maroon" {...register('is_active')} /> Active
+            <input type="checkbox" className="h-4 w-4 accent-forest" {...register('is_active')} /> Active
           </label>
         </Card>
         <div className="flex justify-end">

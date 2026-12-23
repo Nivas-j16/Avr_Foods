@@ -66,7 +66,7 @@ export function SupplierList() {
                 {data.results.map((s) => (
                   <tr key={s.id} className="hover:bg-cream/60">
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
-                      <Link to={`/suppliers/${s.id}`} className="text-maroon hover:underline">{s.code}</Link>
+                      <Link to={`/suppliers/${s.id}`} className="text-forest hover:underline">{s.code}</Link>
                     </td>
                     <td className="px-4 py-3 font-medium text-stone-800">{s.name}</td>
                     <td className="max-w-xs truncate px-4 py-3 text-stone-600">{s.supplied_materials || '—'}</td>

@@ -63,7 +63,7 @@ export function PaymentList() {
               <tbody className="divide-y divide-stone-100 bg-white">
                 {data.results.map((p) => (
                   <tr key={p.id} className={`hover:bg-cream/60 ${p.is_void ? 'text-stone-400' : ''}`}>
-                    <td className="px-4 py-3 font-mono text-xs"><Link to={`/payments/${p.id}`} className="text-maroon hover:underline">{p.payment_number}</Link></td>
+                    <td className="px-4 py-3 font-mono text-xs"><Link to={`/payments/${p.id}`} className="text-forest hover:underline">{p.payment_number}</Link></td>
                     <td className="px-4 py-3">{p.customer_name}</td>
                     <td className="px-4 py-3">{formatDate(p.payment_date)}</td>
                     <td className="px-4 py-3">{PAYMENT_METHOD_LABEL[p.payment_method]}</td>
@@ -211,7 +211,7 @@ export function RecordPayment() {
           <div className="mt-4 flex flex-col items-end gap-1 border-t border-stone-200 pt-4 text-sm">
             <div className="flex w-80 justify-between"><span>Received</span><span className="tabular-nums">{formatMoney(received)}</span></div>
             <div className="flex w-80 justify-between text-stone-600"><span>Applied to invoices</span><span className="tabular-nums">{formatMoney(allocated)}</span></div>
-            <div className={`flex w-80 justify-between font-semibold ${unallocated < -0.001 ? 'text-red-600' : 'text-maroon'}`}>
+            <div className={`flex w-80 justify-between font-semibold ${unallocated < -0.001 ? 'text-red-600' : 'text-forest'}`}>
               <span>Unallocated (advance)</span><span className="tabular-nums">{formatMoney(unallocated)}</span>
             </div>
           </div>
@@ -276,7 +276,7 @@ export function PaymentDetail() {
               <tbody className="divide-y divide-stone-100">
                 {p.allocations.map((a) => (
                   <tr key={a.id}>
-                    <td className="px-4 py-2"><Link to={`/billing/${a.invoice_id}`} className="font-mono text-xs text-maroon hover:underline">{a.invoice_number}</Link></td>
+                    <td className="px-4 py-2"><Link to={`/billing/${a.invoice_id}`} className="font-mono text-xs text-forest hover:underline">{a.invoice_number}</Link></td>
                     <td className="px-4 py-2 text-right tabular-nums">{formatMoney(a.allocated_amount)}</td>
                   </tr>
                 ))}
@@ -355,7 +355,7 @@ export function CustomerLedgerPage() {
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-5 py-4">
             <div className="font-semibold text-stone-800">{ledger.customer.name} <span className="font-mono text-xs text-stone-500">{ledger.customer.code}</span></div>
-            <div className="text-sm">Outstanding now: <span className="font-semibold text-maroon">{formatMoney(ledger.outstanding)}</span></div>
+            <div className="text-sm">Outstanding now: <span className="font-semibold text-forest">{formatMoney(ledger.outstanding)}</span></div>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-stone-200 text-sm">
@@ -445,7 +445,7 @@ export function SupplierPaymentsPage() {
           <div className="mb-6 grid gap-4 sm:grid-cols-3">
             <Card className="p-5"><div className="text-sm text-stone-500">Goods received</div><div className="mt-2 text-xl font-semibold">{formatMoney(balance.payable)}</div></Card>
             <Card className="p-5"><div className="text-sm text-stone-500">Paid</div><div className="mt-2 text-xl font-semibold">{formatMoney(balance.paid)}</div></Card>
-            <Card className="p-5"><div className="text-sm text-stone-500">Owed to supplier</div><div className="mt-2 text-xl font-semibold text-maroon">{formatMoney(balance.balance)}</div></Card>
+            <Card className="p-5"><div className="text-sm text-stone-500">Owed to supplier</div><div className="mt-2 text-xl font-semibold text-forest">{formatMoney(balance.balance)}</div></Card>
           </div>
 
           <Card className="mb-6 grid gap-4 p-5 md:grid-cols-5">

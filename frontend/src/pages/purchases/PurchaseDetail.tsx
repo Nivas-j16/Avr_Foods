@@ -152,7 +152,7 @@ export function PurchaseDetail() {
               ))}
             </tbody>
             <tfoot className="bg-cream/50 text-sm">
-              <tr><td colSpan={5} /><td className="px-4 py-2 text-right text-stone-600">{formatMoney(po.taxable_total)}</td><td className="px-4 py-2 text-right text-stone-600">{formatMoney(po.gst_total)}</td><td className="px-4 py-2 text-right font-semibold text-maroon">{formatMoney(po.grand_total)}</td></tr>
+              <tr><td colSpan={5} /><td className="px-4 py-2 text-right text-stone-600">{formatMoney(po.taxable_total)}</td><td className="px-4 py-2 text-right text-stone-600">{formatMoney(po.gst_total)}</td><td className="px-4 py-2 text-right font-semibold text-forest">{formatMoney(po.grand_total)}</td></tr>
             </tfoot>
           </table>
         </div>

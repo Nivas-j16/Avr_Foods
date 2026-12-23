@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/poppins": "^5.3.1",
     "@hookform/resolvers": "^7.0.26",
     "axios": "^1.23.0",
     "clsx": "^2.1.1",

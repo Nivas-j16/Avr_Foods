@@ -1,9 +1,16 @@
-﻿from django.core.management import call_command
+from django.core.management import call_command
 from rest_framework.test import APITestCase
 
 from apps.users.models import Role, User
+from apps.users.roles import TEST_ROLE_PRESETS, apply_roles
 
 PASSWORD = "StrongPass!234"
+
+
+def seed_test_data():
+    """App seed (Super Admin only) plus the narrower test roles that exercise the permission engine."""
+    call_command("seed_initial_data", verbosity=0)
+    apply_roles(TEST_ROLE_PRESETS)
 
 
 def make_user(username, role_code=None, email="", password=PASSWORD):
@@ -15,7 +22,7 @@ def make_user(username, role_code=None, email="", password=PASSWORD):
 class BaseAPITest(APITestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("seed_initial_data", verbosity=0)
+        seed_test_data()
 
     def login_as(self, user, password=PASSWORD):
         resp = self.client.post("/api/auth/login/", {"email": user.email, "password": password}, format="json")

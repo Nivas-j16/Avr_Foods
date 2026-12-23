@@ -117,7 +117,7 @@ export function ProductList() {
                 {products.results.map((p) => (
                   <tr key={p.id} className="hover:bg-cream/60">
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
-                      <Link to={`/products/${p.id}`} className="text-maroon hover:underline">{p.sku}</Link>
+                      <Link to={`/products/${p.id}`} className="text-forest hover:underline">{p.sku}</Link>
                     </td>
                     <td className="px-4 py-3 font-medium text-stone-800">{p.name}</td>
                     <td className="px-4 py-3 text-stone-600">{p.category_name}</td>

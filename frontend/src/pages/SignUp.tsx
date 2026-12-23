@@ -71,12 +71,11 @@ export function SignUp() {
 
   if (step === 'done') {
     return (
-      <AuthShell title="Email verified" subtitle="Thank you. Your account is almost ready.">
+      <AuthShell title="Email verified" subtitle="Thank you. Your account is ready.">
         <p className="text-sm text-stone-600">
-          An administrator will review and approve your account, then give you access to the modules you need.
-          You will be able to sign in once that is done.
+          You have full access as a Super Admin. Sign in with your email and password.
         </p>
-        <Link to="/login" className="mt-6 block"><Button className="w-full">Back to sign in</Button></Link>
+        <Link to="/login" className="mt-6 block"><Button className="w-full">Sign in</Button></Link>
       </AuthShell>
     )
   }
@@ -90,14 +89,14 @@ export function SignUp() {
             <Input inputMode="numeric" maxLength={6} autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
           </Field>
           <Button className="w-full" disabled={busy || code.length !== 6} onClick={verify}>{busy ? 'Verifying…' : 'Verify email'}</Button>
-          <button type="button" className="w-full text-center text-sm text-maroon hover:underline" onClick={resend}>Resend code</button>
+          <button type="button" className="w-full text-center text-sm text-forest hover:underline" onClick={resend}>Resend code</button>
         </div>
       </AuthShell>
     )
   }
 
   return (
-    <AuthShell title="Create an account" subtitle="You will need email verification and administrator approval before you can sign in.">
+    <AuthShell title="Create an account" subtitle="Verify your email with the code we send, then sign in.">
       <form onSubmit={handleSubmit(createAccount)} className="space-y-4">
         {error && <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
         <div className="grid grid-cols-2 gap-3">
@@ -109,7 +108,7 @@ export function SignUp() {
         <Field label="Confirm password" error={errors.confirm_password?.message}><Input type="password" autoComplete="new-password" {...register('confirm_password')} /></Field>
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</Button>
         <div className="text-center text-sm">
-          <Link to="/login" className="text-maroon hover:underline">Already have an account? Sign in</Link>
+          <Link to="/login" className="text-forest hover:underline">Already have an account? Sign in</Link>
         </div>
       </form>
     </AuthShell>

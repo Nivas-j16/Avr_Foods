@@ -86,7 +86,7 @@ export function ProductDetail() {
               <li key={u.unit} className="flex justify-between rounded-md bg-cream/60 px-3 py-2">
                 <span>
                   {UNIT_LABELS[u.unit] ?? u.unit}
-                  {u.is_default && <span className="ml-2 text-xs text-maroon">default</span>}
+                  {u.is_default && <span className="ml-2 text-xs text-forest">default</span>}
                 </span>
                 <span className="tabular-nums text-stone-600">1 = {Number(u.conversion_to_base)} {product.unit}</span>
               </li>

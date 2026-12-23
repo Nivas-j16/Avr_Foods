@@ -26,11 +26,11 @@ export function Challan() {
       </div>
 
       <div className="rounded-xl border border-stone-300 bg-white p-8 text-stone-900 print:border-0 print:p-0">
-        <div className="flex items-start justify-between border-b-2 border-maroon pb-4">
+        <div className="flex items-start justify-between border-b-2 border-forest pb-4">
           <div className="flex items-center gap-3">
             <img src="/avr-logo.png" alt="AVR Foods logo" className="h-16 w-16" />
             <div>
-              <div className="text-2xl font-bold text-maroon">AVR Foods</div>
+              <div className="text-2xl font-bold text-forest">AVR Foods</div>
               <div className="text-xs text-stone-500">Idli and dosa batter manufacturer</div>
             </div>
           </div>

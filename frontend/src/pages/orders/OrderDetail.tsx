@@ -114,7 +114,7 @@ export function OrderDetail() {
             <tfoot className="bg-cream/50 text-sm">
               <tr><td colSpan={7} className="px-4 py-2 text-right text-stone-600">Subtotal</td><td className="px-4 py-2 text-right tabular-nums">{formatMoney(order.subtotal)}</td></tr>
               <tr><td colSpan={7} className="px-4 py-2 text-right text-stone-600">Discount</td><td className="px-4 py-2 text-right tabular-nums">− {formatMoney(order.discount_total)}</td></tr>
-              <tr><td colSpan={7} className="px-4 py-2 text-right font-semibold text-maroon">Order value before GST</td><td className="px-4 py-2 text-right font-semibold tabular-nums text-maroon">{formatMoney(order.taxable_total)}</td></tr>
+              <tr><td colSpan={7} className="px-4 py-2 text-right font-semibold text-forest">Order value before GST</td><td className="px-4 py-2 text-right font-semibold tabular-nums text-forest">{formatMoney(order.taxable_total)}</td></tr>
             </tfoot>
           </table>
         </div>

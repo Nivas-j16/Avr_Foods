@@ -10,6 +10,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.audit_logs.services import log_action
+from apps.users.roles import super_admin_role
 from apps.users.models import LoginHistory, User
 from apps.users.serializers import RoleSerializer
 
@@ -131,8 +132,8 @@ class SignupSerializer(serializers.Serializer):
 
 class SignupView(APIView):
     """
-    Create an account. It is inactive until the email is verified and an administrator
-    approves it and assigns a role. No module access is granted by signing up.
+    Create an account. It stays inactive until the email is verified; verifying it makes the
+    account a Super Admin straight away (AVR Foods uses a single role, no approval step).
     """
 
     permission_classes = [AllowAny]
@@ -172,8 +173,10 @@ class SignupVerifyView(APIView):
         except CodeError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         user.email_verified = True
-        user.save(update_fields=["email_verified"])
-        return Response({"detail": "Email verified. An administrator will review and approve your account before you can sign in."})
+        user.is_active = True
+        user.role = super_admin_role()
+        user.save(update_fields=["email_verified", "is_active", "role"])
+        return Response({"detail": "Email verified. You can now sign in."})
 
 
 class SignupResendView(APIView):

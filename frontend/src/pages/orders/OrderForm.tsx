@@ -199,7 +199,7 @@ export function OrderForm() {
             {previewError && <p className="text-red-600">{previewError}</p>}
             <div className="flex w-72 justify-between text-stone-600"><span>Subtotal</span><span className="tabular-nums">{formatMoney(preview?.subtotal)}</span></div>
             <div className="flex w-72 justify-between text-stone-600"><span>Discount</span><span className="tabular-nums">− {formatMoney(preview?.discount_total)}</span></div>
-            <div className="flex w-72 justify-between text-base font-semibold text-maroon"><span>Order value before GST</span><span className="tabular-nums">{formatMoney(preview?.taxable_total)}</span></div>
+            <div className="flex w-72 justify-between text-base font-semibold text-forest"><span>Order value before GST</span><span className="tabular-nums">{formatMoney(preview?.taxable_total)}</span></div>
             <p className="text-xs text-stone-500">GST is added when the invoice is generated.</p>
           </div>
         </Card>

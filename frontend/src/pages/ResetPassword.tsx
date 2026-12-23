@@ -70,7 +70,7 @@ export function ResetPassword() {
           {isSubmitting ? 'Updating…' : 'Reset password'}
         </Button>
         <div className="text-center text-sm">
-          <Link to="/forgot-password" className="text-maroon hover:underline">Didn't get a code? Send again</Link>
+          <Link to="/forgot-password" className="text-forest hover:underline">Didn't get a code? Send again</Link>
         </div>
       </form>
     </AuthShell>

@@ -54,7 +54,7 @@ export function DispatchList() {
                 {data.results.map((d) => (
                   <tr key={d.id} className="hover:bg-cream/60">
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
-                      <Link to={`/dispatch/${d.id}`} className="text-maroon hover:underline">{d.dispatch_number}</Link>
+                      <Link to={`/dispatch/${d.id}`} className="text-forest hover:underline">{d.dispatch_number}</Link>
                     </td>
                     <td className="px-4 py-3 text-stone-800">{d.customer_name}</td>
                     <td className="px-4 py-3 font-mono text-xs text-stone-600">{d.order_number ?? '—'}</td>

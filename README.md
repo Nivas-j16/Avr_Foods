@@ -28,7 +28,7 @@ for AVR Foods (idli and dosa batter manufacturing and B2B distribution).
 | Payments | Manual receipts split across invoices, advances, voids, customer and supplier ledgers |
 | Reports | 25 sales, production, inventory, purchase and finance reports with Excel and PDF export |
 | People | Employees and monthly attendance with lock and export |
-| Admin | Email sign-up with approval, roles and per-module permissions, audit log, company and invoice settings |
+| Admin | Email sign-up with verification code, single Super Admin role, audit log, company and invoice settings |
 
 ## Repository layout
 
@@ -87,17 +87,9 @@ OpenAPI validation.
 
 ## Roles
 
-Seeded by `seed_initial_data` and editable in the Django admin. New sign-ups have no role and no access until an
-administrator assigns one and approves the account.
+There is one role, **Super Admin**, with full access. `seed_initial_data` creates it, and every user gets it: a sign-up
+as soon as its email is verified, and accounts added under **Users**. There is no approval step, so anyone who can
+reach the site and verify an email gets full access. Deactivate an account under **Users** to block it.
 
-| Role | Access |
-|---|---|
-| Super Admin | Everything |
-| Admin | Everything; can view but not change users |
-| Production Manager | Production, recipes, raw materials, inventory (view), attendance |
-| Inventory Manager | Raw materials, stock, reports (view) |
-| Purchase Manager | Suppliers, purchases |
-| Sales Manager | Customers, orders |
-| Accounts Manager | Billing, payments, reports (view) |
-| Dispatch Manager | Dispatch, orders and inventory (view) |
-| Staff | Dashboard only, until given more |
+The per-module permission engine is still in place (`apps/users/roles.py`); the tests use narrower test-only roles
+to prove it restricts access, so limited roles can be brought back later.

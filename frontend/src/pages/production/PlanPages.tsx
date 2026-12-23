@@ -53,7 +53,7 @@ export function PlanList() {
                 <tbody className="divide-y divide-stone-100 bg-white">
                   {data.results.map((p) => (
                     <tr key={p.id} className="hover:bg-cream/60">
-                      <td className="px-4 py-3 font-mono text-xs"><Link to={`/production/plans/${p.id}`} className="text-maroon hover:underline">{p.plan_number}</Link></td>
+                      <td className="px-4 py-3 font-mono text-xs"><Link to={`/production/plans/${p.id}`} className="text-forest hover:underline">{p.plan_number}</Link></td>
                       <td className="px-4 py-3">{p.product_name}</td>
                       <td className="px-4 py-3 text-stone-600">{formatDate(p.production_date)}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{Number(p.planned_qty)} {p.unit}</td>

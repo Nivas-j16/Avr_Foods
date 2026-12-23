@@ -76,7 +76,7 @@ export function OrderList() {
                 {data.results.map((o) => (
                   <tr key={o.id} className="hover:bg-cream/60">
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
-                      <Link to={`/orders/${o.id}`} className="text-maroon hover:underline">{o.order_number ?? `Draft #${o.id}`}</Link>
+                      <Link to={`/orders/${o.id}`} className="text-forest hover:underline">{o.order_number ?? `Draft #${o.id}`}</Link>
                     </td>
                     <td className="px-4 py-3 text-stone-800">{o.customer_name}</td>
                     <td className="px-4 py-3 text-stone-600">{formatDate(o.order_date)}</td>

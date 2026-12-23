@@ -88,7 +88,7 @@ Set `DEFAULT_FROM_EMAIL` to an address on your own domain, e.g. `AVR Foods <no-r
 2. **Settings:** company name, GSTIN, state, address, bank details, invoice prefix, logo
    (`frontend/public/avr-logo.png` works well).
 3. Products: add the HSN code to each product. Customers: check GSTIN and state (they decide CGST+SGST vs IGST).
-4. Create staff accounts by having staff sign up, then approve them under **Users** with the right role.
+4. Create staff accounts by having staff sign up and verify their email; they get full access (Super Admin).
 5. Confirm a backup exists (see [OPERATIONS.md](OPERATIONS.md)).
 
 ## Updating

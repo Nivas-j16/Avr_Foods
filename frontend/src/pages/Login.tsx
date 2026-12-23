@@ -101,7 +101,7 @@ export function Login() {
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <img src="/avr-logo.png" alt="AVR Foods logo" className="mx-auto mb-3 h-24 w-24" />
-          <h1 className="text-2xl font-semibold text-maroon">AVR Foods</h1>
+          <h1 className="text-2xl font-semibold text-forest">AVR Foods</h1>
           <p className="mt-1 text-sm text-stone-500">Sign in to continue</p>
         </div>
 
@@ -112,7 +112,7 @@ export function Login() {
                 key={m}
                 type="button"
                 onClick={() => { setMode(m); setServerError(null) }}
-                className={cn('rounded py-1.5 font-medium', mode === m ? 'bg-white text-maroon shadow-sm' : 'text-stone-500')}
+                className={cn('rounded py-1.5 font-medium', mode === m ? 'bg-white text-forest shadow-sm' : 'text-stone-500')}
               >
                 {m === 'password' ? 'Password' : 'Email code'}
               </button>
@@ -135,8 +135,8 @@ export function Login() {
                 {isSubmitting ? 'Signing in…' : 'Sign in'}
               </Button>
               <div className="flex justify-between text-sm">
-                <Link to="/forgot-password" className="text-maroon hover:underline">Forgot password?</Link>
-                <Link to="/signup" className="text-maroon hover:underline">Create an account</Link>
+                <Link to="/forgot-password" className="text-forest hover:underline">Forgot password?</Link>
+                <Link to="/signup" className="text-forest hover:underline">Create an account</Link>
               </div>
             </form>
           )}
@@ -171,7 +171,7 @@ export function Login() {
                   <Button className="w-full" onClick={verifyCode} disabled={busy || code.length !== 6}>
                     {busy ? 'Verifying…' : 'Verify and sign in'}
                   </Button>
-                  <button type="button" className="w-full text-center text-sm text-maroon hover:underline" onClick={sendCode} disabled={busy}>
+                  <button type="button" className="w-full text-center text-sm text-forest hover:underline" onClick={sendCode} disabled={busy}>
                     Resend code
                   </button>
                 </>

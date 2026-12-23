@@ -190,7 +190,7 @@ export function ProductForm() {
             <Input inputMode="numeric" {...register('shelf_life_days')} />
           </Field>
           <label className="flex items-center gap-2 self-end pb-2 text-sm text-stone-700">
-            <input type="checkbox" className="h-4 w-4 accent-maroon" {...register('is_active')} />
+            <input type="checkbox" className="h-4 w-4 accent-forest" {...register('is_active')} />
             Product is active
           </label>
           <div className="md:col-span-3">
@@ -229,7 +229,7 @@ export function ProductForm() {
                   <Input inputMode="decimal" {...register(`units.${index}.conversion_to_base`)} />
                 </Field>
                 <label className="flex items-center gap-2 pb-2 text-sm text-stone-700">
-                  <input type="checkbox" className="h-4 w-4 accent-maroon" {...register(`units.${index}.is_default`)} />
+                  <input type="checkbox" className="h-4 w-4 accent-forest" {...register(`units.${index}.is_default`)} />
                   Default
                 </label>
                 <Button variant="ghost" type="button" onClick={() => units.remove(index)}>Remove</Button>

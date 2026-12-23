@@ -107,7 +107,7 @@ export function ReportsPage() {
                   <li key={r.key}>
                     <button
                       onClick={() => select(r.key)}
-                      className={cn('w-full rounded-md px-2 py-1.5 text-left text-sm', key === r.key ? 'bg-maroon text-cream' : 'text-stone-700 hover:bg-cream')}
+                      className={cn('w-full rounded-md px-2 py-1.5 text-left text-sm', key === r.key ? 'bg-forest text-cream' : 'text-stone-700 hover:bg-cream')}
                     >
                       {r.label}
                     </button>
@@ -171,7 +171,7 @@ export function ReportsPage() {
 
           {result && (
             <Card className="p-5 print:border-0 print:shadow-none">
-              <div className="mb-1 text-lg font-semibold text-maroon">{result.title}</div>
+              <div className="mb-1 text-lg font-semibold text-forest">{result.title}</div>
               <div className="mb-4 text-xs text-stone-500">{result.filters}</div>
               {result.rows.length === 0 ? <EmptyState message="Nothing to show for these filters." /> : (
                 <div className="overflow-x-auto">

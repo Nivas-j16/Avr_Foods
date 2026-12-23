@@ -2,6 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import MODULES, Role, RolePermission, User
+from .roles import super_admin_role
 
 
 class RolePermissionSerializer(serializers.ModelSerializer):
@@ -55,6 +56,8 @@ class UserSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         password = validated_data.pop("password", None)
         user = User(**validated_data)
+        if user.role_id is None:
+            user.role = super_admin_role()  # single-role setup: every user is a Super Admin
         if password:
             user.set_password(password)
         else:

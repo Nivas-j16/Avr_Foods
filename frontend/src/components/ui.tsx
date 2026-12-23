@@ -9,14 +9,14 @@ import {
 import { cn } from '../lib/utils'
 import { useToast } from '../store/toast'
 
-// Reusable UI primitives in the shadcn/ui style (Tailwind, maroon/cream palette).
+// Reusable UI primitives in the shadcn/ui style (Tailwind; forest green primary, maroon accent, cream/ivory surfaces).
 
 type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'danger'
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-maroon text-white hover:bg-maroon-dark',
-  outline: 'border border-maroon/30 bg-white text-maroon hover:bg-cream',
-  ghost: 'text-maroon hover:bg-cream',
+  primary: 'bg-forest text-white shadow-sm hover:bg-forest-dark',
+  outline: 'border border-forest/25 bg-ivory text-forest hover:bg-forest-mist',
+  ghost: 'text-forest hover:bg-forest-mist',
   danger: 'bg-red-600 text-white hover:bg-red-700',
 }
 
@@ -28,8 +28,8 @@ export const Button = forwardRef<
     ref={ref}
     type={type}
     className={cn(
-      'inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition',
-      'focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40',
+      'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition',
+      'focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40',
       'disabled:pointer-events-none disabled:opacity-50',
       buttonVariants[variant],
       className,
@@ -40,8 +40,8 @@ export const Button = forwardRef<
 Button.displayName = 'Button'
 
 const controlBase =
-  'w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-stone-800 ' +
-  'focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/20 disabled:bg-stone-100'
+  'w-full rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-800 ' +
+  'focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 disabled:bg-stone-100'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -82,14 +82,14 @@ export function Field({ label, error, children, hint }: { label?: string; error?
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('rounded-xl border border-stone-200 bg-white shadow-sm', className)}>{children}</div>
+  return <div className={cn('rounded-2xl border border-[#EFE6D2] bg-ivory shadow-[0_2px_10px_rgba(60,45,20,0.06)]', className)}>{children}</div>
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold text-maroon">{title}</h1>
+        <h1 className="text-2xl font-bold text-forest-dark">{title}</h1>
         {description && <p className="mt-1 text-sm text-stone-500">{description}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
@@ -116,7 +116,7 @@ export function Badge({ tone = 'stone', children }: { tone?: keyof typeof badgeT
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="flex items-center gap-3 py-10 text-sm text-stone-500">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-maroon border-t-transparent" />
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-forest border-t-transparent" />
       {label}
     </div>
   )
@@ -169,10 +169,10 @@ export function Toaster() {
           key={t.id}
           onClick={() => dismiss(t.id)}
           className={cn(
-            'pointer-events-auto rounded-md px-4 py-3 text-left text-sm text-white shadow-lg',
+            'pointer-events-auto rounded-lg px-4 py-3 text-left text-sm text-white shadow-lg',
             t.tone === 'success' && 'bg-emerald-600',
             t.tone === 'error' && 'bg-red-600',
-            t.tone === 'info' && 'bg-maroon',
+            t.tone === 'info' && 'bg-forest',
           )}
         >
           {t.message}

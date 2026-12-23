@@ -89,7 +89,7 @@ export function SupplierForm() {
             </Field>
           </div>
           <label className="flex items-center gap-2 text-sm text-stone-700">
-            <input type="checkbox" className="h-4 w-4 accent-maroon" {...register('is_active')} /> Supplier is active
+            <input type="checkbox" className="h-4 w-4 accent-forest" {...register('is_active')} /> Supplier is active
           </label>
         </Card>
         <div className="flex justify-end gap-3">

@@ -113,7 +113,7 @@ function Stat({ label, value, sub, tone }: { label: string; value: string; sub?:
   return (
     <Card className="p-5">
       <div className="text-sm text-stone-500">{label}</div>
-      <div className={`mt-2 text-2xl font-semibold ${tone === 'red' ? 'text-red-600' : tone === 'amber' ? 'text-amber-700' : 'text-maroon'}`}>{value}</div>
+      <div className={`mt-2 text-2xl font-semibold ${tone === 'red' ? 'text-red-600' : tone === 'amber' ? 'text-amber-700' : 'text-forest'}`}>{value}</div>
       {sub && <div className="mt-1 text-xs text-stone-500">{sub}</div>}
     </Card>
   )
@@ -276,7 +276,7 @@ export function StockAdjust() {
       <PageHeader title="Adjust or transfer stock" description="Record a stock correction, wastage, damage, or a move between warehouses." actions={<Link to="/inventory"><Button variant="outline">Back</Button></Link>} />
       <div className="mb-4 inline-flex rounded-md bg-cream p-1 text-sm">
         {(['adjust', 'transfer'] as const).map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`rounded px-4 py-1.5 font-medium ${mode === m ? 'bg-white text-maroon shadow-sm' : 'text-stone-500'}`}>
+          <button key={m} onClick={() => setMode(m)} className={`rounded px-4 py-1.5 font-medium ${mode === m ? 'bg-white text-forest shadow-sm' : 'text-stone-500'}`}>
             {m === 'adjust' ? 'Adjustment / wastage' : 'Transfer'}
           </button>
         ))}

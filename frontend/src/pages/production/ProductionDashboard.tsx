@@ -85,7 +85,7 @@ export function ProductionDashboard() {
                 {batches.results.map((b) => (
                   <tr key={b.id} className="hover:bg-cream/60">
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
-                      <Link to={`/production/batches/${b.id}`} className="text-maroon hover:underline">{b.batch_number}</Link>
+                      <Link to={`/production/batches/${b.id}`} className="text-forest hover:underline">{b.batch_number}</Link>
                     </td>
                     <td className="px-4 py-3">{b.product_name}</td>
                     <td className="px-4 py-3 text-stone-600">{formatDate(b.manufacturing_date)}</td>
@@ -109,7 +109,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   return (
     <Card className="p-5">
       <div className="text-sm text-stone-500">{label}</div>
-      <div className="mt-2 text-2xl font-semibold text-maroon">{value}</div>
+      <div className="mt-2 text-2xl font-semibold text-forest">{value}</div>
       {sub && <div className="mt-1 text-xs text-stone-500">{sub}</div>}
     </Card>
   )

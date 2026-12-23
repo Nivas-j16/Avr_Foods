@@ -11,7 +11,7 @@ role allows; if something is missing, ask your administrator.
   Resetting your password signs you out everywhere else.
 
 **New staff:** click **Create an account**, fill in your name, email and a password, and enter the code sent to
-your email. An administrator then approves your account and gives you a role. Until then you cannot sign in.
+your email. You can then sign in straight away with full access (every user is a Super Admin).
 
 ## Setting up (administrators, once)
 
@@ -23,7 +23,7 @@ your email. An administrator then approves your account and gives you a role. Un
 4. **Suppliers** and **Raw materials** (rice, urad dal, fenugreek, salt, packaging).
 5. **Production → Recipes:** for each product, how much of each raw material one unit needs
    (for example 0.6 KG rice and 0.2 KG urad dal per 1 KG of idli batter).
-6. **Users:** approve new sign-ups and choose each person's role.
+6. **Users:** see everyone who has signed up. Deactivate anyone who should no longer have access.
 
 ## The daily flow
 

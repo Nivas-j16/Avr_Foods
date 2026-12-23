@@ -109,7 +109,7 @@ export function CustomerList() {
                 {customers.results.map((c) => (
                   <tr key={c.id} className="hover:bg-cream/60">
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
-                      <Link to={`/customers/${c.id}`} className="text-maroon hover:underline">{c.customer_code}</Link>
+                      <Link to={`/customers/${c.id}`} className="text-forest hover:underline">{c.customer_code}</Link>
                     </td>
                     <td className="px-4 py-3 font-medium text-stone-800">{c.company_name}</td>
                     <td className="px-4 py-3 text-stone-600">{CUSTOMER_TYPE_LABELS[c.customer_type]}</td>

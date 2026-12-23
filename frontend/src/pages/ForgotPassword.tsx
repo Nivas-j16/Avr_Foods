@@ -39,7 +39,7 @@ export function ForgotPassword() {
           {isSubmitting ? 'Sending…' : 'Send verification code'}
         </Button>
         <div className="text-center text-sm">
-          <Link to="/login" className="text-maroon hover:underline">Back to sign in</Link>
+          <Link to="/login" className="text-forest hover:underline">Back to sign in</Link>
         </div>
       </form>
     </AuthShell>
@@ -52,7 +52,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <img src="/avr-logo.png" alt="AVR Foods logo" className="mx-auto mb-3 h-20 w-20" />
-          <h1 className="text-2xl font-semibold text-maroon">{title}</h1>
+          <h1 className="text-2xl font-semibold text-forest">{title}</h1>
           <p className="mt-1 text-sm text-stone-500">{subtitle}</p>
         </div>
         <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">{children}</div>

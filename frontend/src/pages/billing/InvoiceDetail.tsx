@@ -109,7 +109,7 @@ export function InvoiceDetail() {
         {inv.due_date && <span>Due {formatDate(inv.due_date)}</span>}
         <span>{inv.supply_type === 'INTRA' ? 'CGST + SGST' : 'IGST'} · place of supply {inv.place_of_supply}</span>
         {inv.customer_gstin && <span className="font-mono text-xs">GSTIN {inv.customer_gstin}</span>}
-        <Link to={`/customers/${inv.customer}`} className="text-maroon hover:underline">View customer</Link>
+        <Link to={`/customers/${inv.customer}`} className="text-forest hover:underline">View customer</Link>
       </div>
 
       {inv.status === 'CANCELLED' && (
@@ -141,7 +141,7 @@ export function InvoiceDetail() {
               <div className="flex justify-between text-stone-600"><span>IGST</span><span className="tabular-nums">{formatMoney(inv.igst_total)}</span></div>
             )}
             <div className="flex justify-between text-stone-600"><span>Round off</span><span className="tabular-nums">{formatMoney(inv.round_off)}</span></div>
-            <div className="mt-2 flex justify-between border-t border-stone-200 pt-2 text-base font-semibold text-maroon"><span>Grand total</span><span className="tabular-nums">{formatMoney(inv.grand_total)}</span></div>
+            <div className="mt-2 flex justify-between border-t border-stone-200 pt-2 text-base font-semibold text-forest"><span>Grand total</span><span className="tabular-nums">{formatMoney(inv.grand_total)}</span></div>
             <p className="mt-2 text-xs text-stone-500">{inv.amount_in_words}</p>
             {finalized && (
               <div className="mt-3 flex justify-between text-stone-600"><span>Balance due</span><span className="tabular-nums">{formatMoney(inv.balance_due)}</span></div>
