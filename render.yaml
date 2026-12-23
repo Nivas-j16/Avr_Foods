@@ -1,0 +1,72 @@
+# Render Blueprint: API + PostgreSQL. Deploy with Render Dashboard -> New -> Blueprint -> pick this repo.
+# Values marked `sync: false` are asked for in the dashboard when you create the Blueprint; they are never stored here.
+# Region: Singapore is Render's closest region to India.
+
+databases:
+  - name: avr-foods-db
+    region: singapore
+    plan: basic-256mb          # a paid plan: free databases expire and have no backups
+    databaseName: avr_foods
+    user: avr_foods
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: avr-foods-api
+    runtime: python
+    region: singapore
+    plan: starter              # paid: stays awake, supports the disk and pre-deploy step below
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # Runs before each new version goes live. All three commands are safe to repeat.
+    preDeployCommand: python manage.py migrate --noinput && python manage.py seed_initial_data && python manage.py create_admin
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120 --access-logfile -
+    healthCheckPath: /api/health/
+    disk:
+      name: avr-media           # keeps the uploaded company logo across deploys
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        fromDatabase:
+          name: avr-foods-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: NUM_PROXIES
+        value: "1"
+      - key: MEDIA_ROOT
+        value: /var/data/media
+      # Custom domains only. Render's own *.onrender.com hostname is added automatically.
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      # The frontend address, e.g. https://avr-foods.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      # An unguessable path for the Django admin, e.g. manage-7f3k9/
+      - key: ADMIN_URL
+        sync: false
+      # First Super Admin, created once. Remove ADMIN_PASSWORD after the first deploy.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Email for verification and reset codes
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.smtp.EmailBackend
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false

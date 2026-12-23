@@ -1,0 +1,9 @@
+# Normalise line endings in the repository. Shell scripts must keep LF: they run on Linux servers and in CI.
+* text=auto
+*.sh text eol=lf
+
+# Binary assets
+*.ttf binary
+*.png binary
+*.jpeg binary
+*.jpg binary
