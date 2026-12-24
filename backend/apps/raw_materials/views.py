@@ -38,7 +38,7 @@ class RawMaterialViewSet(viewsets.ModelViewSet):
         log_action(self.request.user, "update", serializer.save())
 
     def perform_destroy(self, instance):
-        # Kept for history: purchases reference materials, so deactivate instead of deleting.
+        # Kept for history: stock movements and recipes reference materials, so deactivate instead of deleting.
         instance.is_active = False
         instance.save(update_fields=["is_active"])
         log_action(self.request.user, "deactivate", instance)

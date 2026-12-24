@@ -14,7 +14,6 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.billing.models import Invoice
-from apps.purchases.models import GoodsReceiptItem, PurchaseOrder
 from common.utils import money
 
 from .models import Payment, PaymentAllocation, SupplierPayment
@@ -165,49 +164,30 @@ def customer_ledger(customer, date_from=None, date_to=None):
     return {"opening": opening, "rows": rows, "closing": running}
 
 
-def supplier_payable(supplier):
-    """Value of goods received (pro-rata for partial receipts) minus payments made."""
-    total = ZERO
-    purchases = PurchaseOrder.objects.filter(supplier=supplier).exclude(
-        status__in=[PurchaseOrder.Status.DRAFT, PurchaseOrder.Status.CANCELLED]
-    ).prefetch_related("items")
-    for po in purchases:
-        for item in po.items.all():
-            if item.quantity > 0 and item.received_qty > 0:
-                received = min(item.received_qty, item.quantity)
-                total += money(item.line_total * received / item.quantity)
+def supplier_paid(supplier):
+    """Total paid to a supplier (voided payments excluded). Purchases are not tracked, so nothing is 'owed'."""
     paid = SupplierPayment.objects.filter(supplier=supplier, is_void=False).aggregate(t=Sum("payment_amount"))["t"] or ZERO
-    return {"payable": money(total), "paid": money(paid), "balance": money(total - paid)}
+    return money(paid)
 
 
 def supplier_ledger(supplier, date_from=None, date_to=None):
-    entries = []
-    for item in GoodsReceiptItem.objects.filter(po_item__purchase_order__supplier=supplier).select_related("receipt", "po_item__material"):
-        po_item = item.po_item
-        value = money(po_item.line_total * item.quantity / po_item.quantity) if po_item.quantity else ZERO
-        entries.append({
-            "kind": "RECEIPT", "date": item.receipt.received_date, "order": 0, "reference": item.receipt.grn_number,
-            "description": f"Goods received: {po_item.material.code} × {item.quantity}",
-            "debit": ZERO, "credit": value,
-        })
-    for p in SupplierPayment.objects.filter(supplier=supplier, is_void=False):
-        entries.append({
-            "kind": "PAYMENT", "date": p.payment_date, "order": 1, "reference": p.payment_number,
-            "description": f"Paid by {p.get_payment_method_display()}" + (f" · ref {p.reference_number}" if p.reference_number else ""),
-            "debit": p.payment_amount, "credit": ZERO,
-        })
-    entries.sort(key=lambda e: (e["date"], e["order"], e["reference"] or ""))
+    """Payments made to a supplier, with a running total paid."""
+    payments = SupplierPayment.objects.filter(supplier=supplier, is_void=False).order_by("payment_date", "payment_number")
     opening = ZERO
     rows = []
     running = ZERO
-    for e in entries:
-        running += e["credit"] - e["debit"]
-        if date_from and e["date"] < date_from:
+    for p in payments:
+        running += p.payment_amount
+        if date_from and p.payment_date < date_from:
             opening = running
             continue
-        if date_to and e["date"] > date_to:
+        if date_to and p.payment_date > date_to:
             continue
-        rows.append({**e, "balance": running})
+        rows.append({
+            "kind": "PAYMENT", "date": p.payment_date, "reference": p.payment_number,
+            "description": f"Paid by {p.get_payment_method_display()}" + (f" · ref {p.reference_number}" if p.reference_number else ""),
+            "amount": p.payment_amount, "total": running,
+        })
     return {"opening": opening, "rows": rows, "closing": running}
 
 

@@ -17,7 +17,7 @@ from apps.orders.models import SalesOrder
 from apps.payments.models import Payment
 from apps.products.models import Product
 from apps.production.models import ProductionBatch, ProductionPlan
-from apps.purchases.models import PurchaseOrder
+from apps.raw_materials.models import RawMaterial
 from common.permissions import ModulePermission
 
 
@@ -28,7 +28,7 @@ class DashboardSummaryView(APIView):
         total_customers = serializers.IntegerField()
         active_products = serializers.IntegerField()
         pending_customer_orders = serializers.IntegerField()
-        pending_purchases = serializers.IntegerField()
+        active_raw_materials = serializers.IntegerField()
         today_production_qty = serializers.CharField()
         pending_production_plans = serializers.IntegerField()
         raw_material_stock_value = serializers.CharField()
@@ -73,7 +73,7 @@ class DashboardSummaryView(APIView):
             "total_customers": Customer.objects.filter(is_active=True).count(),
             "active_products": Product.objects.filter(is_active=True).count(),
             "pending_customer_orders": SalesOrder.objects.filter(status__in=SalesOrder.OPEN).count(),
-            "pending_purchases": PurchaseOrder.objects.filter(status__in=PurchaseOrder.OPEN).count(),
+            "active_raw_materials": RawMaterial.objects.filter(is_active=True).count(),
             "today_production_qty": str(today_qty or Decimal("0")),
             "pending_production_plans": ProductionPlan.objects.filter(status__in=["PLANNED", "IN_PROGRESS"]).count(),
             "raw_material_stock_value": str(raw_value.quantize(Decimal("0.01"))),

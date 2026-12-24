@@ -12,9 +12,6 @@ import { CustomerList } from './pages/customers/CustomerList'
 import { OrderDetail } from './pages/orders/OrderDetail'
 import { OrderForm } from './pages/orders/OrderForm'
 import { OrderList } from './pages/orders/OrderList'
-import { PurchaseDetail } from './pages/purchases/PurchaseDetail'
-import { PurchaseForm } from './pages/purchases/PurchaseForm'
-import { PurchaseList } from './pages/purchases/PurchaseList'
 import { RawMaterialForm, RawMaterialList } from './pages/raw-materials/RawMaterialPages'
 import { ProductDetail } from './pages/products/ProductDetail'
 import { ProductForm } from './pages/products/ProductForm'
@@ -77,11 +74,7 @@ export default function App() {
             <Route path="orders/:id" element={<OrderDetail />} />
             <Route path="orders/:id/edit" element={<OrderForm />} />
 
-            <Route path="purchases" element={<PurchaseList />} />
-            <Route path="purchases/new" element={<PurchaseForm />} />
-            <Route path="purchases/:id" element={<PurchaseDetail />} />
-            <Route path="purchases/:id/edit" element={<PurchaseForm />} />
-
+        
             <Route path="production" element={<ProductionDashboard />} />
             <Route path="production/plans" element={<PlanList />} />
             <Route path="production/plans/new" element={<PlanFormPage />} />

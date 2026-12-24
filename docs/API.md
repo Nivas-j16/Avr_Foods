@@ -48,7 +48,6 @@ State changes go through named actions so the server can enforce the rules and k
 | Resource | Actions |
 |---|---|
 | `orders/{id}/` | `confirm`, `cancel`; `orders/preview/` prices a basket without saving |
-| `purchases/{id}/` | `order`, `receive`, `cancel` |
 | `production/batches/{id}/` | `start`, `consumption`, `output`, `quality`, `complete`, `cancel` |
 | `dispatch/{id}/` | `ready`, `dispatch`, `in-transit`, `deliver`, `fail`, `return`, `cancel`, `challan` (GET) |
 | `billing/invoices/{id}/` | `finalize`, `cancel`, `pdf` (GET); `billing/invoices/from-order/` |

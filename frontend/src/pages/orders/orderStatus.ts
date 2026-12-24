@@ -1,4 +1,4 @@
-import type { OrderStatus, PurchaseStatus } from '../../types'
+import type { OrderStatus } from '../../types'
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   DRAFT: 'Draft',
@@ -23,19 +23,3 @@ export const ORDER_STATUS_TONE: Record<OrderStatus, 'stone' | 'amber' | 'maroon'
 }
 
 export const CANCELLABLE: OrderStatus[] = ['DRAFT', 'CONFIRMED', 'PENDING_PRODUCTION']
-
-export const PURCHASE_STATUS_LABEL: Record<PurchaseStatus, string> = {
-  DRAFT: 'Draft',
-  ORDERED: 'Ordered',
-  PARTIALLY_RECEIVED: 'Partially Received',
-  RECEIVED: 'Received',
-  CANCELLED: 'Cancelled',
-}
-
-export const PURCHASE_STATUS_TONE: Record<PurchaseStatus, 'stone' | 'amber' | 'maroon' | 'green' | 'red'> = {
-  DRAFT: 'stone',
-  ORDERED: 'maroon',
-  PARTIALLY_RECEIVED: 'amber',
-  RECEIVED: 'green',
-  CANCELLED: 'red',
-}

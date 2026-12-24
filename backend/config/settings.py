@@ -52,7 +52,6 @@ INSTALLED_APPS = [
     "apps.suppliers",
     "apps.raw_materials",
     "apps.orders",
-    "apps.purchases",
     "apps.inventory",
     "apps.production",
     "apps.dispatch",

@@ -72,14 +72,22 @@ export interface CustomerLedger {
   rows: LedgerRow[]
 }
 
+export interface SupplierPaymentRow {
+  kind: 'PAYMENT'
+  date: string
+  reference: string
+  description: string
+  amount: string
+  total: string
+}
+
+// Purchases are not tracked, so a supplier has payments made, not a balance owed.
 export interface SupplierLedger {
   supplier: { id: number; name: string; code: string | null }
-  payable: string
   paid: string
-  balance: string
   opening: string
   closing: string
-  rows: LedgerRow[]
+  rows: SupplierPaymentRow[]
 }
 
 export interface ReportColumn {

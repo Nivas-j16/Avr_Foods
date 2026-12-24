@@ -11,8 +11,6 @@ from apps.inventory.models import StockMovement
 from apps.payments import services as pay
 from apps.payments.models import Payment
 from apps.products.models import Product, ProductCategory
-from apps.purchases import services as purchasing
-from apps.purchases.models import PurchaseOrder, PurchaseOrderItem
 from apps.raw_materials.models import RawMaterial
 from apps.suppliers.models import Supplier
 from common.testing import BaseAPITest, make_user
@@ -153,27 +151,20 @@ class LedgerAndBalanceTests(PaymentTestBase):
         self.assertEqual(resp.data["opening"], "1000.00")
         self.assertEqual(resp.data["rows"], [])
 
-    def test_supplier_payable_counts_only_received_goods(self):
+    def test_supplier_payments_total_and_void(self):
         supplier = Supplier.objects.create(name="Rice Co", state="TN", pin_code="600010", address="Madurai")
-        rice = RawMaterial.objects.create(code="RICE-S", name="Rice", category="RICE", unit="KG",
-                                          purchase_rate=Decimal("50"), gst_percent=Decimal("0"))
-        wh = stock.default_warehouse()
-        po = PurchaseOrder.objects.create(supplier=supplier, status="ORDERED")
-        item = PurchaseOrderItem.objects.create(purchase_order=po, material=rice, unit="KG", quantity=Decimal("10"),
-                                                rate=Decimal("50"), discount_percent=Decimal("0"), gst_percent=Decimal("0"),
-                                                taxable_amount=Decimal("500"), gst_amount=Decimal("0"), line_total=Decimal("500"))
-        self.assertEqual(pay.supplier_payable(supplier)["payable"], Decimal("0"))
-        purchasing.receive_goods(po.pk, self.user, timezone.localdate(), "", [{"po_item": item.pk, "quantity": Decimal("4")}])
-        self.assertEqual(pay.supplier_payable(supplier)["payable"], Decimal("200.00"))
-
+        self.assertEqual(pay.supplier_paid(supplier), Decimal("0"))
         resp = self.client.post("/api/payments/supplier-payments/", {
             "supplier": supplier.pk, "payment_date": timezone.localdate().isoformat(),
             "payment_amount": "150", "payment_method": "CHEQUE", "reference_number": "CQ-77",
         }, format="json")
         self.assertEqual(resp.status_code, 201, resp.content)
-        balance = self.client.get("/api/payments/supplier-balance/", {"supplier": supplier.pk}).data
-        self.assertEqual(balance["balance"], "50.00")
+        summary = self.client.get("/api/payments/supplier-balance/", {"supplier": supplier.pk}).data
+        self.assertEqual(summary["paid"], "150.00")
+        self.assertEqual([(r["reference"], r["amount"], r["total"]) for r in summary["rows"]],
+                         [(resp.data["payment_number"], "150.00", "150.00")])
         voided = self.client.post(f"/api/payments/supplier-payments/{resp.data['id']}/void/", {"reason": "Wrong supplier"}, format="json")
         self.assertEqual(voided.status_code, 200)
-        self.assertEqual(self.client.get("/api/payments/supplier-balance/", {"supplier": supplier.pk}).data["balance"], "200.00")
-        self.assertTrue(StockMovement.objects.filter(movement_type="PURCHASE_INWARD").exists())
+        after = self.client.get("/api/payments/supplier-balance/", {"supplier": supplier.pk}).data
+        self.assertEqual(after["paid"], "0.00")
+        self.assertEqual(after["rows"], [])

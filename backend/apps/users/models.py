@@ -6,7 +6,7 @@ from common.models import TimeStampedModel
 # Modules that role permissions can be configured for.
 MODULES = [
     "dashboard", "products", "customers", "suppliers", "orders", "production",
-    "raw_materials", "inventory", "purchases", "dispatch", "billing", "payments",
+    "raw_materials", "inventory", "dispatch", "billing", "payments",
     "reports", "settings", "users", "employees",
 ]
 

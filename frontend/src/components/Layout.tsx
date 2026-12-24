@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Contact,
   Building2,
-  ClipboardList,
   Factory,
   House,
   LayoutDashboard,
@@ -45,10 +44,9 @@ const navGroups = [
     ],
   },
   {
-    title: 'Sales & Purchase',
+    title: 'Sales',
     items: [
       { to: '/orders', label: 'Orders', icon: ShoppingCart },
-      { to: '/purchases', label: 'Purchases', icon: ClipboardList },
       { to: '/dispatch', label: 'Dispatch', icon: Truck },
       { to: '/billing', label: 'Billing', icon: Receipt },
       { to: '/payments', label: 'Payments', icon: Wallet },

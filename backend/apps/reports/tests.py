@@ -28,7 +28,7 @@ class ReportTests(BaseAPITest):
     def test_catalogue_lists_every_group(self):
         resp = self.client.get("/api/reports/catalog/")
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual([g["key"] for g in resp.data], ["sales", "production", "inventory", "purchases", "finance"])
+        self.assertEqual([g["key"] for g in resp.data], ["sales", "production", "inventory", "finance"])
         total = sum(len(g["reports"]) for g in resp.data)
         self.assertEqual(total, sum(len(items) for _, _, items in CATALOGUE))
 

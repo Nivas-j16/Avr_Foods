@@ -29,8 +29,8 @@ TEST_ROLE_PRESETS = {
         "dashboard": VIEW, "products": VIEW, "raw_materials": ALL,
         "inventory": ALL, "reports": VIEW,
     },
-    ("purchase_manager", "Purchase Manager", "Purchases and suppliers"): {
-        "dashboard": VIEW, "suppliers": ALL, "purchases": ALL, "raw_materials": VIEW,
+    ("supplier_manager", "Supplier Manager", "Suppliers"): {
+        "dashboard": VIEW, "suppliers": ALL, "raw_materials": VIEW,
     },
     ("sales_manager", "Sales Manager", "Customers and orders"): {
         "dashboard": VIEW, "products": VIEW, "customers": ALL, "orders": ALL,

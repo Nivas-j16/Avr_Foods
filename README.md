@@ -21,12 +21,12 @@ for AVR Foods (idli and dosa batter manufacturing and B2B distribution).
 | Area | What it covers |
 |---|---|
 | Masters | Products (HSN, GST, units, price history), customers (addresses, customer prices), suppliers, raw materials |
-| Sales and purchase | Customer orders with live pricing; purchase orders with partial goods receipts |
+| Sales | Customer orders with live pricing |
 | Manufacturing | Recipes, production plans, batches (start → consumption → output → QC → complete), stock ledger, FEFO, expiry alerts, warehouses |
 | Dispatch | Stock reservation, batch allocation, delivery status, returns, printable challan |
 | Billing | GST invoices (CGST+SGST or IGST), financial-year numbering, A4 PDF, cancellation with history |
 | Payments | Manual receipts split across invoices, advances, voids, customer and supplier ledgers |
-| Reports | 25 sales, production, inventory, purchase and finance reports with Excel and PDF export |
+| Reports | 22 sales, production, inventory and finance reports with Excel and PDF export |
 | People | Employees and monthly attendance with lock and export |
 | Admin | Email sign-up with verification code, single Super Admin role, audit log, company and invoice settings |
 

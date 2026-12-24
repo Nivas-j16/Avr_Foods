@@ -64,7 +64,7 @@ export function StockOverview() {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <div className="border-b border-stone-200 px-5 py-4 font-semibold text-stone-800">Raw materials</div>
-          {!raw ? <Spinner /> : raw.results.length === 0 ? <EmptyState message="No raw material stock yet. Goods receipts add stock here." /> : (
+          {!raw ? <Spinner /> : raw.results.length === 0 ? <EmptyState message="No raw material stock yet. Add it with a stock adjustment (increase)." /> : (
             <table className="min-w-full divide-y divide-stone-200 text-sm">
               <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
                 <tr><th className="px-4 py-3">Material</th><th className="px-4 py-3">Warehouse</th><th className="px-4 py-3 text-right">On hand</th><th className="px-4 py-3 text-right">Value</th></tr>

@@ -27,12 +27,12 @@ your email. You can then sign in straight away with full access (every user is a
 
 ## The daily flow
 
-### 1. Buy raw materials (Purchases)
+### 1. Bring raw materials into stock (Inventory)
 
-1. **Purchases → New purchase:** choose the supplier and add materials and quantities. Save as draft.
-2. Open it and click **Place order** when it is sent to the supplier.
-3. When goods arrive, enter the quantities received and click **Record receipt**. Stock goes up immediately.
-   Part deliveries are fine; record each one as it arrives.
+There is no purchase module. When rice, urad dal or packaging arrives, go to **Inventory → Stock adjustment**,
+choose **Raw material**, the material and warehouse, and enter the quantity received as a **positive** number
+(for example 50 for 50 KG). Add the supplier and bill number in the notes. Stock goes up immediately and the
+entry appears in the stock movement history.
 
 ### 2. Take customer orders (Orders)
 
@@ -75,8 +75,8 @@ The system does not take online payments. When a customer pays by cash, UPI, ban
 2. Enter how much goes to each invoice, or click **Apply oldest first**. Any amount left over stays as an advance.
 3. If a cheque bounces, open the payment and **Void** it with the reason. The invoices become unpaid again.
 
-**Customer ledger** shows each customer's invoices, payments and running balance. **Supplier payments** shows
-what is owed to each supplier for goods received, and records payments to them.
+**Customer ledger** shows each customer's invoices, payments and running balance. **Supplier payments** records
+payments made to suppliers and shows the total paid to each one.
 
 ## Stock (Inventory)
 
@@ -94,7 +94,7 @@ what is owed to each supplier for goods received, and records payments to them.
 
 ## Reports
 
-**Reports** has sales, production, inventory, purchase and finance reports, including outstanding invoices,
+**Reports** has sales, production, inventory and finance reports, including outstanding invoices,
 customer ledgers and the GST summary. Choose dates and filters, **Run report**, then **Excel**, **PDF** or **Print**.
 
 ## Status meanings

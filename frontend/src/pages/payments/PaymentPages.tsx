@@ -429,7 +429,7 @@ export function SupplierPaymentsPage() {
 
   return (
     <>
-      <PageHeader title="Supplier payments" description="What is owed for goods received, and payments made manually to suppliers." actions={<Link to="/payments"><Button variant="outline">Back to payments</Button></Link>} />
+      <PageHeader title="Supplier payments" description="Payments made manually to suppliers." actions={<Link to="/payments"><Button variant="outline">Back to payments</Button></Link>} />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
       <Card className="mb-6 p-5">
         <Field label="Supplier">
@@ -443,9 +443,7 @@ export function SupplierPaymentsPage() {
       {balance && (
         <>
           <div className="mb-6 grid gap-4 sm:grid-cols-3">
-            <Card className="p-5"><div className="text-sm text-stone-500">Goods received</div><div className="mt-2 text-xl font-semibold">{formatMoney(balance.payable)}</div></Card>
-            <Card className="p-5"><div className="text-sm text-stone-500">Paid</div><div className="mt-2 text-xl font-semibold">{formatMoney(balance.paid)}</div></Card>
-            <Card className="p-5"><div className="text-sm text-stone-500">Owed to supplier</div><div className="mt-2 text-xl font-semibold text-forest">{formatMoney(balance.balance)}</div></Card>
+            <Card className="p-5"><div className="text-sm text-stone-500">Total paid to this supplier</div><div className="mt-2 text-xl font-semibold text-forest">{formatMoney(balance.paid)}</div></Card>
           </div>
 
           <Card className="mb-6 grid gap-4 p-5 md:grid-cols-5">
@@ -461,21 +459,20 @@ export function SupplierPaymentsPage() {
           </Card>
 
           <Card>
-            <div className="border-b border-stone-200 px-5 py-4 font-semibold text-stone-800">Ledger</div>
+            <div className="border-b border-stone-200 px-5 py-4 font-semibold text-stone-800">Payments made</div>
             <table className="min-w-full divide-y divide-stone-200 text-sm">
               <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
-                <tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Reference</th><th className="px-4 py-3">Description</th><th className="px-4 py-3 text-right">Paid</th><th className="px-4 py-3 text-right">Goods</th><th className="px-4 py-3 text-right">Owed</th></tr>
+                <tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Reference</th><th className="px-4 py-3">Description</th><th className="px-4 py-3 text-right">Paid</th><th className="px-4 py-3 text-right">Running total</th></tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {balance.rows.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-stone-500">No activity yet.</td></tr>}
+                {balance.rows.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-stone-500">No payments yet.</td></tr>}
                 {balance.rows.map((r, i) => (
                   <tr key={i}>
                     <td className="px-4 py-2">{formatDate(r.date)}</td>
                     <td className="px-4 py-2 font-mono text-xs">{r.reference}</td>
                     <td className="px-4 py-2">{r.description}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{Number(r.debit) ? formatMoney(r.debit) : ''}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{Number(r.credit) ? formatMoney(r.credit) : ''}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{formatMoney(r.balance)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{formatMoney(r.amount)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{formatMoney(r.total)}</td>
                   </tr>
                 ))}
               </tbody>

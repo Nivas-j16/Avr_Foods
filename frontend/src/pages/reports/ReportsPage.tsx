@@ -96,7 +96,7 @@ export function ReportsPage() {
 
   return (
     <>
-      <PageHeader title="Reports" description="Sales, production, inventory, purchases and finance. Export to Excel or PDF, or print." />
+      <PageHeader title="Reports" description="Sales, production, inventory and finance. Export to Excel or PDF, or print." />
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <Card className="h-fit p-3 print:hidden">
           {catalog.map((g) => (

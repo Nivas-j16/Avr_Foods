@@ -125,7 +125,7 @@ export interface DashboardSummary {
   total_customers: number
   active_products: number
   pending_customer_orders: number
-  pending_purchases: number
+  active_raw_materials: number
   today_production_qty: string
   pending_production_plans: number
   raw_material_stock_value: string
@@ -227,50 +227,3 @@ export interface PreviewLine {
   taxable_amount: string
 }
 
-export type PurchaseStatus = 'DRAFT' | 'ORDERED' | 'PARTIALLY_RECEIVED' | 'RECEIVED' | 'CANCELLED'
-
-export interface PurchaseLine {
-  id: number
-  material: number
-  material_code: string
-  material_name: string
-  unit: string
-  quantity: string
-  rate: string
-  discount_percent: string
-  gst_percent: string
-  taxable_amount: string
-  gst_amount: string
-  line_total: string
-  received_qty: string
-  pending_qty: string
-}
-
-export interface GoodsReceipt {
-  id: number
-  grn_number: string | null
-  received_date: string
-  notes: string
-  received_by_name: string | null
-  lines: { id: number; po_item: number; material_code: string; quantity: string }[]
-  created_at: string
-}
-
-export interface PurchaseOrder {
-  id: number
-  po_number: string | null
-  supplier: number
-  supplier_name: string
-  supplier_code: string | null
-  purchase_date: string
-  expected_delivery_date: string | null
-  status: PurchaseStatus
-  notes: string
-  taxable_total: string
-  gst_total: string
-  grand_total: string
-  ordered_at: string | null
-  lines: PurchaseLine[]
-  receipts: GoodsReceipt[]
-  created_at: string
-}

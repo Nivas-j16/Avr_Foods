@@ -159,7 +159,7 @@ class SupplierPaymentViewSet(viewsets.ModelViewSet):
 
 
 class SupplierBalanceView(APIView):
-    """What is owed to a supplier, and the ledger of receipts and payments."""
+    """Payments made to a supplier: total paid and the list of payments."""
 
     module = "payments"
     permission_classes = [ModulePermission]
@@ -170,17 +170,14 @@ class SupplierBalanceView(APIView):
         supplier = Supplier.objects.filter(pk=supplier_id).first() if supplier_id else None
         if supplier is None:
             raise ValidationError({"supplier": "Choose a supplier."})
-        balance = services.supplier_payable(supplier)
         ledger = services.supplier_ledger(supplier, _date(request, "date_from"), _date(request, "date_to"))
         return Response({
             "supplier": {"id": supplier.pk, "name": supplier.name, "code": supplier.code},
-            "payable": str(balance["payable"]),
-            "paid": str(balance["paid"]),
-            "balance": str(balance["balance"]),
+            "paid": str(services.supplier_paid(supplier)),
             "opening": str(ledger["opening"]),
             "closing": str(ledger["closing"]),
             "rows": [
-                {**r, "date": str(r["date"]), "debit": str(r["debit"]), "credit": str(r["credit"]), "balance": str(r["balance"])}
+                {**r, "date": str(r["date"]), "amount": str(r["amount"]), "total": str(r["total"])}
                 for r in ledger["rows"]
             ],
         })

@@ -37,7 +37,7 @@ class SupplierViewSet(viewsets.ModelViewSet):
         log_action(self.request.user, "update", serializer.save())
 
     def perform_destroy(self, instance):
-        # Suppliers have purchase history, so they are deactivated instead of deleted.
+        # Suppliers have payment history, so they are deactivated instead of deleted.
         instance.is_active = False
         instance.save(update_fields=["is_active"])
         log_action(self.request.user, "deactivate", instance)

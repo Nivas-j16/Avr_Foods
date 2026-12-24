@@ -221,7 +221,7 @@ export function PlanDetail() {
               </tbody>
             </table>
             <div className="px-5 py-3 text-sm">
-              {req.can_start ? <span className="text-emerald-700">Enough stock to start a batch.</span> : <span className="text-red-600">Stock is short for this plan. Record a purchase receipt or adjust stock first.</span>}
+              {req.can_start ? <span className="text-emerald-700">Enough stock to start a batch.</span> : <span className="text-red-600">Stock is short for this plan. Add raw material stock with a stock adjustment first.</span>}
             </div>
           </>
         )}

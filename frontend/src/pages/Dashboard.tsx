@@ -11,12 +11,12 @@ import {
   HandCoins,
   Package,
   PackageOpen,
-  ShoppingBag,
   ShoppingCart,
   TrendingUp,
   Truck,
   Users,
   Wallet,
+  Wheat,
 } from 'lucide-react'
 import { api, apiErrorMessage } from '../lib/api'
 import { Card, ErrorBox, Spinner } from '../components/ui'
@@ -122,7 +122,7 @@ export function Dashboard() {
             <Stat to="/customers" label="Active customers" value={summary.total_customers} icon={Users} tone="green" />
             <Stat to="/products" label="Active products" value={summary.active_products} icon={Package} tone="maroon" />
             <Stat to="/orders" label="Open customer orders" value={summary.pending_customer_orders} icon={ShoppingCart} tone="green" />
-            <Stat to="/purchases" label="Open purchases" value={summary.pending_purchases} icon={ShoppingBag} tone="maroon" />
+            <Stat to="/raw-materials" label="Raw materials" value={summary.active_raw_materials} icon={Wheat} tone="maroon" />
             <Stat to="/production" label="Open production plans" value={summary.pending_production_plans} icon={Factory} tone="maroon" />
             <Stat to="/dispatch" label="Open dispatches" value={summary.open_dispatches} icon={Truck} tone="green" />
             <Stat

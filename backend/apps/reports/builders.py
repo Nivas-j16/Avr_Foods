@@ -12,10 +12,9 @@ from django.utils import timezone
 from apps.billing.models import Invoice, InvoiceItem
 from apps.customers.models import Customer
 from apps.inventory.models import FinishedGoodsStock, RawMaterialStock, StockMovement
-from apps.payments.models import Payment
+from apps.payments.models import Payment, SupplierPayment
 from apps.payments import services as payments
 from apps.production.models import ProductionBatch, ProductionPlan
-from apps.purchases.models import PurchaseOrder, PurchaseOrderItem
 from apps.suppliers.models import Supplier
 
 ZERO = Decimal("0")
@@ -284,57 +283,6 @@ def inventory_valuation(p):
             col("value", "Value", "money")], rows
 
 
-# ---------------------------------------------------------------- Purchases
-
-def purchase_suppliers(p):
-    qs = PurchaseOrder.objects.filter(purchase_date__range=(p.date_from, p.date_to)).exclude(
-        status__in=[PurchaseOrder.Status.DRAFT, PurchaseOrder.Status.CANCELLED])
-    if p.supplier:
-        qs = qs.filter(supplier=p.supplier)
-    rows = (
-        qs.values("supplier__name", "supplier__code")
-        .annotate(purchases=Count("id"), taxable=Sum("taxable_total"), gst=Sum("gst_total"), total=Sum("grand_total"))
-        .order_by("-total")
-    )
-    return [col("supplier", "Supplier"), col("code", "Supplier ID"), col("purchases", "Purchases", "number"),
-            col("taxable", "Taxable", "money"), col("gst", "GST", "money"), col("total", "Total", "money")], [
-        {"supplier": r["supplier__name"], "code": r["supplier__code"], "purchases": r["purchases"],
-         "taxable": r["taxable"], "gst": r["gst"], "total": r["total"]} for r in rows
-    ]
-
-
-def purchase_summary(p):
-    qs = PurchaseOrder.objects.filter(purchase_date__range=(p.date_from, p.date_to))
-    rows = []
-    for code, label in PurchaseOrder.Status.choices:
-        sub = qs.filter(status=code)
-        rows.append({"status": label, "count": sub.count(), "total": sub.aggregate(t=Sum("grand_total"))["t"] or ZERO})
-    return [col("status", "Status"), col("count", "Purchases", "number"), col("total", "Value", "money")], rows
-
-
-def purchase_pending(p):
-    qs = PurchaseOrder.objects.filter(status__in=[PurchaseOrder.Status.ORDERED, PurchaseOrder.Status.PARTIALLY_RECEIVED]).select_related("supplier")
-    if p.supplier:
-        qs = qs.filter(supplier=p.supplier)
-    rows = []
-    for po in qs.order_by("expected_delivery_date", "purchase_date"):
-        pending_qty = ZERO
-        pending_value = ZERO
-        for item in po.items.all():
-            left = item.quantity - item.received_qty
-            if left > 0:
-                pending_qty += left
-                pending_value += item.line_total * left / item.quantity
-        rows.append({
-            "po": po.po_number, "supplier": po.supplier.name, "purchase_date": po.purchase_date,
-            "expected": po.expected_delivery_date, "status": po.get_status_display(),
-            "pending_qty": pending_qty, "pending_value": pending_value.quantize(Decimal("0.01")),
-        })
-    return [col("po", "PO"), col("supplier", "Supplier"), col("purchase_date", "Ordered", "date"),
-            col("expected", "Expected", "date"), col("status", "Status"), col("pending_qty", "Pending qty", "number"),
-            col("pending_value", "Pending value", "money")], rows
-
-
 # ---------------------------------------------------------------- Finance
 
 def finance_customer_outstanding(p):
@@ -377,18 +325,21 @@ def finance_ledger(p):
             col("debit", "Debit", "money"), col("credit", "Credit", "money"), col("balance", "Balance", "money")], rows
 
 
-def finance_supplier_outstanding(p):
-    suppliers = Supplier.objects.order_by("name")
+def finance_supplier_payments(p):
+    """Payments made to suppliers in the period (purchases are not tracked, so there is no balance owed)."""
+    qs = SupplierPayment.objects.filter(is_void=False, payment_date__range=(p.date_from, p.date_to))
     if p.supplier:
-        suppliers = suppliers.filter(pk=p.supplier.pk)
-    rows = []
-    for s in suppliers:
-        bal = payments.supplier_payable(s)
-        if bal["payable"] == 0 and bal["paid"] == 0:
-            continue
-        rows.append({"supplier": s.name, "code": s.code, "payable": bal["payable"], "paid": bal["paid"], "balance": bal["balance"]})
-    return [col("supplier", "Supplier"), col("code", "Supplier ID"), col("payable", "Goods received", "money"),
-            col("paid", "Paid", "money"), col("balance", "Balance", "money")], rows
+        qs = qs.filter(supplier=p.supplier)
+    rows = (
+        qs.values("supplier__name", "supplier__code")
+        .annotate(payments=Count("id"), paid=Sum("payment_amount"))
+        .order_by("-paid")
+    )
+    return [col("supplier", "Supplier"), col("code", "Supplier ID"), col("payments", "Payments", "number"),
+            col("paid", "Paid", "money")], [
+        {"supplier": r["supplier__name"], "code": r["supplier__code"], "payments": r["payments"], "paid": r["paid"]}
+        for r in rows
+    ]
 
 
 def finance_gst(p):
@@ -432,16 +383,11 @@ CATALOGUE = [
         ("inventory-movements", "Stock movement", inventory_movements, ["date_range", "product"]),
         ("inventory-valuation", "Stock valuation", inventory_valuation, []),
     ]),
-    ("purchases", "Purchases", [
-        ("purchase-suppliers", "Supplier-wise purchases", purchase_suppliers, ["date_range", "supplier"]),
-        ("purchase-summary", "Purchase summary", purchase_summary, ["date_range"]),
-        ("purchase-pending", "Pending purchase orders", purchase_pending, ["supplier"]),
-    ]),
     ("finance", "Finance", [
         ("finance-customer-outstanding", "Customer outstanding", finance_customer_outstanding, ["customer"]),
         ("finance-collections", "Payment collection", finance_collections, ["date_range", "customer"]),
         ("finance-ledger", "Customer ledger (statement)", finance_ledger, ["date_range", "customer"]),
-        ("finance-supplier-outstanding", "Supplier outstanding", finance_supplier_outstanding, ["supplier"]),
+        ("finance-supplier-payments", "Supplier payments", finance_supplier_payments, ["date_range", "supplier"]),
         ("finance-gst", "GST summary", finance_gst, ["date_range"]),
     ]),
 ]

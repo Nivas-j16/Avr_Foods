@@ -117,7 +117,7 @@ class ReportView(APIView):
     @staticmethod
     def _filters_text(key, params):
         parts = []
-        if key not in ("inventory-raw", "inventory-finished", "inventory-batches", "inventory-valuation", "purchase-pending"):
+        if key not in ("inventory-raw", "inventory-finished", "inventory-batches", "inventory-valuation"):
             parts.append(f"Period {params.date_from:%d-%m-%Y} to {params.date_to:%d-%m-%Y}")
         if params.customer:
             parts.append(f"Customer: {params.customer.company_name}")
