@@ -67,8 +67,8 @@ What is already in place:
 - Rate limits: 10 sign-in attempts a minute and 5 code requests an hour per IP address.
 - Email codes expire after 10 minutes, are single-use, lock after 5 wrong tries, and are stored only as hashes.
 - Every API endpoint checks the user's role and module permission on the server.
-- There is one role, Super Admin. A sign-up gets full access as soon as its email is verified, so keep the site's
-  address private or put approval back before exposing it publicly. Deactivate accounts under **Users**.
+- There is one role, Super Admin. There is no public sign-up: only an existing user can add accounts, under
+  **Users → Add user**. Deactivate accounts under **Users**.
 - Finalised invoices cannot be edited or deleted; payments are voided, never deleted.
 - The Django admin is at a private path (`ADMIN_URL`).
 - The API refuses to start in production without a real secret key.
@@ -77,5 +77,3 @@ Known limits to be aware of:
 
 - Sign-in tokens are kept in the browser's local storage. If another script ever ran on the site (cross-site
   scripting) it could read them. The app has no user-supplied HTML, which keeps this risk low.
-- Sign-up says when an email is already registered. That is normal for sign-up forms but does reveal which
-  emails have accounts.

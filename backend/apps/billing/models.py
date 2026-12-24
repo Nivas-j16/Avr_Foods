@@ -169,3 +169,16 @@ class InvoiceItem(models.Model):
 
     class Meta:
         ordering = ["id"]
+
+
+class InvoiceEmail(models.Model):
+    """One email of an invoice PDF to the customer. Kept as a sending history; the invoice itself never changes."""
+
+    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="emails")
+    to = models.CharField(max_length=500, help_text="Comma-separated addresses.")
+    cc = models.CharField(max_length=500, blank=True)
+    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-sent_at", "-id"]

@@ -5,7 +5,6 @@ import { Dashboard } from './pages/Dashboard'
 import { ForgotPassword } from './pages/ForgotPassword'
 import { Login } from './pages/Login'
 import { ResetPassword } from './pages/ResetPassword'
-import { SignUp } from './pages/SignUp'
 import { CustomerDetail } from './pages/customers/CustomerDetail'
 import { CustomerForm } from './pages/customers/CustomerForm'
 import { CustomerList } from './pages/customers/CustomerList'
@@ -44,7 +43,6 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/signup" element={<SignUp />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>

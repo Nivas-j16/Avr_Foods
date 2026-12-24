@@ -46,10 +46,10 @@ const navGroups = [
   {
     title: 'Sales',
     items: [
-      { to: '/orders', label: 'Orders', icon: ShoppingCart },
-      { to: '/dispatch', label: 'Dispatch', icon: Truck },
       { to: '/billing', label: 'Billing', icon: Receipt },
       { to: '/payments', label: 'Payments', icon: Wallet },
+      { to: '/orders', label: 'Orders', icon: ShoppingCart },
+      { to: '/dispatch', label: 'Dispatch', icon: Truck },
     ],
   },
   {

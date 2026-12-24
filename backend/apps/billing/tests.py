@@ -247,3 +247,78 @@ class BillingAccessTests(InvoiceTestBase):
         self.assertEqual(summary["today_sales"], done["grand_total"])
         self.assertEqual(summary["pending_invoices"], 1)
         self.assertEqual(summary["total_invoices"], 1)
+
+
+class InvoiceEmailTests(InvoiceTestBase):
+    def setUp(self):
+        super().setUp()
+        self.local.email = "Buyer@LocalMart.test"
+        self.local.save()
+        self.company.email = "accounts@avrfoods.test"
+        self.company.phone = "98400 00000"
+        self.company.save()
+
+    def send(self, invoice_id, body=None):
+        return self.client.post(f"/api/billing/invoices/{invoice_id}/email/", body or {}, format="json")
+
+    def test_finalized_invoice_is_emailed_to_customer_with_pdf(self):
+        from django.core import mail
+
+        done = self.finalize(self.create_direct(self.local)["id"])
+        resp = self.send(done["id"], {"message": "Thanks for the order."})
+        self.assertEqual(resp.status_code, 200, resp.content)
+
+        self.assertEqual(len(mail.outbox), 1)
+        msg = mail.outbox[0]
+        self.assertEqual(msg.to, ["buyer@localmart.test"])
+        self.assertEqual(msg.reply_to, ["accounts@avrfoods.test"])
+        self.assertIn(done["invoice_number"], msg.subject)
+        self.assertIn("Thanks for the order.", msg.body)
+        self.assertIn(fmt_money(Decimal(done["grand_total"])), msg.body)
+        name, content, mimetype = msg.attachments[0]
+        self.assertEqual(name, done["invoice_number"].replace("/", "-") + ".pdf")
+        self.assertEqual(mimetype, "application/pdf")
+        self.assertTrue(content.startswith(b"%PDF"))
+
+        self.assertEqual(len(resp.data["emails"]), 1)
+        self.assertEqual(resp.data["emails"][0]["to"], "buyer@localmart.test")
+
+    def test_other_addresses_and_cc(self):
+        from django.core import mail
+
+        done = self.finalize(self.create_direct(self.local)["id"])
+        resp = self.send(done["id"], {"to": ["owner@localmart.test"], "cc": ["owner@localmart.test", "Acc@LocalMart.test"]})
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(mail.outbox[0].to, ["owner@localmart.test"])
+        self.assertEqual(mail.outbox[0].cc, ["acc@localmart.test"])  # duplicate of "to" dropped
+
+    def test_draft_and_cancelled_invoices_are_not_emailed(self):
+        from django.core import mail
+
+        draft = self.create_direct(self.local)
+        self.assertEqual(self.send(draft["id"]).status_code, 400)
+        done = self.finalize(self.create_direct(self.local)["id"])
+        self.client.post(f"/api/billing/invoices/{done['id']}/cancel/", {"reason": "Wrong rate"}, format="json")
+        self.assertEqual(self.send(done["id"]).status_code, 400)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_customer_without_email_needs_an_address(self):
+        done = self.finalize(self.create_direct(self.remote)["id"])
+        resp = self.send(done["id"])
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("to", resp.data)
+        self.assertEqual(self.send(done["id"], {"to": ["not-an-email"]}).status_code, 400)
+
+    def test_smtp_failure_is_reported_and_not_recorded(self):
+        from unittest import mock
+
+        done = self.finalize(self.create_direct(self.local)["id"])
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("connection refused")):
+            resp = self.send(done["id"])
+        self.assertEqual(resp.status_code, 502)
+        self.assertEqual(self.client.get(f"/api/billing/invoices/{done['id']}/").data["emails"], [])
+
+    def test_no_billing_access_cannot_email(self):
+        done = self.finalize(self.create_direct(self.local)["id"])
+        self.login_as(make_user("sales_mail", "sales_manager"))
+        self.assertEqual(self.send(done["id"]).status_code, 403)

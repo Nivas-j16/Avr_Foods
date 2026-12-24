@@ -2,10 +2,17 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, apiErrorMessage } from '../../lib/api'
 import { fetchFileUrl } from '../../lib/files'
-import { formatDate, formatMoney } from '../../lib/format'
-import { Badge, Button, Card, ErrorBox, Field, Input, PageHeader, Spinner } from '../../components/ui'
+import { formatDate, formatDateTime, formatMoney } from '../../lib/format'
+import { Badge, Button, Card, ErrorBox, Field, Input, PageHeader, Spinner, Textarea } from '../../components/ui'
 import { useToast } from '../../store/toast'
 import { INVOICE_STATUS_LABEL, paymentLabel, type Invoice } from '../../types-phase5'
+
+/** Pre-filled email message: a payment request while money is due, a thank-you once paid. */
+export function defaultEmailMessage(inv: Pick<Invoice, 'balance_due' | 'due_date'>): string {
+  if (Number(inv.balance_due) <= 0) return 'Thank you for your payment. We look forward to serving you again.'
+  const by = inv.due_date ? ` on or before ${formatDate(inv.due_date)}` : ''
+  return `Thank you for your order. Kindly arrange the payment${by}. Please contact us if you have any questions about this invoice.`
+}
 
 export function InvoiceDetail() {
   const { id } = useParams()
@@ -17,6 +24,10 @@ export function InvoiceDetail() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [edits, setEdits] = useState<Record<number, { quantity: string; discount: string }>>({})
   const [cancelReason, setCancelReason] = useState('')
+  const [emailOpen, setEmailOpen] = useState(false)
+  const [emailTo, setEmailTo] = useState('')
+  const [emailCc, setEmailCc] = useState('')
+  const [emailMessage, setEmailMessage] = useState('')
 
   const load = useCallback(() => {
     api.get<Invoice>(`/billing/invoices/${id}/`).then((r) => {
@@ -79,6 +90,32 @@ export function InvoiceDetail() {
     }
   }
 
+  function openEmail() {
+    if (!inv) return
+    setEmailTo(inv.customer_email || '')
+    setEmailCc('')
+    setEmailMessage(defaultEmailMessage(inv))
+    setEmailOpen(true)
+  }
+
+  const splitAddresses = (s: string) => s.split(/[,;\s]+/).map((a) => a.trim()).filter(Boolean)
+
+  async function sendEmail() {
+    if (!inv) return
+    const to = splitAddresses(emailTo)
+    setBusy(true)
+    try {
+      const r = await api.post<Invoice>(`/billing/invoices/${inv.id}/email/`, { to, cc: splitAddresses(emailCc), message: emailMessage })
+      setInv(r.data)
+      setEmailOpen(false)
+      push(`Invoice emailed to ${to.join(', ')}.`)
+    } catch (e) {
+      push(apiErrorMessage(e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (error) return <ErrorBox message={error} />
   if (!inv) return <Spinner />
 
@@ -95,6 +132,7 @@ export function InvoiceDetail() {
           <>
             <Button variant="outline" onClick={() => navigate('/billing')}>Back</Button>
             <Button variant="outline" onClick={openPdf}>Open PDF</Button>
+            {finalized && <Button onClick={openEmail} disabled={busy}>Send email</Button>}
             {draft && <Button variant="outline" onClick={saveDraft} disabled={busy}>Save draft</Button>}
             {draft && <Button disabled={busy} onClick={() => window.confirm('Finalize this invoice? It gets a permanent number and can no longer be changed.') && run(() => api.post(`/billing/invoices/${inv.id}/finalize/`), 'Invoice finalized.')}>Finalize</Button>}
             {draft && <Button variant="danger" disabled={busy} onClick={async () => { if (window.confirm('Delete this draft?')) { await api.delete(`/billing/invoices/${inv.id}/`); navigate('/billing') } }}>Delete draft</Button>}
@@ -116,6 +154,30 @@ export function InvoiceDetail() {
         <div className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           Cancelled {formatDate(inv.cancelled_at)}. Reason: {inv.cancel_reason}. The record is kept for audit.
         </div>
+      )}
+
+      {emailOpen && (
+        <Card className="mb-6 space-y-4 p-5">
+          <div>
+            <h2 className="font-semibold text-stone-800">Email invoice to customer</h2>
+            <p className="text-xs text-stone-500">The invoice PDF is attached. Separate several addresses with commas.</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="To" hint={inv.customer_email ? undefined : 'This customer has no email saved. Enter one, or add it on the customer.'}>
+              <Input type="text" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} placeholder="customer@example.com" />
+            </Field>
+            <Field label="Cc (optional)">
+              <Input type="text" value={emailCc} onChange={(e) => setEmailCc(e.target.value)} />
+            </Field>
+          </div>
+          <Field label="Message" hint="You can change or clear this. It goes below the invoice number, amount and balance due.">
+            <Textarea rows={3} value={emailMessage} onChange={(e) => setEmailMessage(e.target.value)} />
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setEmailOpen(false)} disabled={busy}>Close</Button>
+            <Button onClick={sendEmail} disabled={busy || !emailTo.trim()}>{busy ? 'Sending…' : 'Send'}</Button>
+          </div>
+        </Card>
       )}
 
       <div className="grid gap-6 xl:grid-cols-5">
@@ -147,6 +209,20 @@ export function InvoiceDetail() {
               <div className="mt-3 flex justify-between text-stone-600"><span>Balance due</span><span className="tabular-nums">{formatMoney(inv.balance_due)}</span></div>
             )}
           </Card>
+
+          {inv.emails.length > 0 && (
+            <Card className="p-5 text-sm">
+              <h2 className="mb-2 font-semibold text-stone-800">Emails sent</h2>
+              <ul className="space-y-2">
+                {inv.emails.map((m) => (
+                  <li key={m.id} className="border-b border-stone-100 pb-2 last:border-0 last:pb-0">
+                    <div className="text-stone-800">{m.to}{m.cc ? <span className="text-stone-500"> · cc {m.cc}</span> : null}</div>
+                    <div className="text-xs text-stone-500">{formatDateTime(m.sent_at)}{m.sent_by_name ? ` · by ${m.sent_by_name}` : ''}</div>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           {finalized && (
             <Card className="space-y-3 p-5">

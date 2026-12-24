@@ -21,6 +21,14 @@ export interface InvoiceItem {
   line_total: string
 }
 
+export interface InvoiceEmail {
+  id: number
+  to: string
+  cc: string
+  sent_by_name: string
+  sent_at: string
+}
+
 export interface Invoice {
   id: number
   invoice_number: string | null
@@ -32,6 +40,7 @@ export interface Invoice {
   customer: number
   customer_name: string
   customer_code: string | null
+  customer_email: string
   sales_order: number | null
   order_number: string | null
   billing_name: string
@@ -57,6 +66,7 @@ export interface Invoice {
   finalized_at: string | null
   cancelled_at: string | null
   cancel_reason: string
+  emails: InvoiceEmail[]
   items: InvoiceItem[]
 }
 

@@ -22,9 +22,10 @@ describe('Login page', () => {
     expect(screen.getByText('Enter your password')).toBeInTheDocument()
   })
 
-  it('links to sign-up and forgot password', () => {
+  it('has forgot password but no public sign-up', () => {
     renderLogin()
-    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/signup')
+    expect(screen.queryByRole('link', { name: 'Create an account' })).not.toBeInTheDocument()
+    expect(screen.getByText('No account? Ask your administrator.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password')
   })
 

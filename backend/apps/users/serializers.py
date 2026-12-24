@@ -47,6 +47,8 @@ class UserSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"email": "Enter the user's email. They sign in with it."})
             if User.objects.filter(email__iexact=email).exists():
                 raise serializers.ValidationError({"email": "Another account already uses this email."})
+            if not attrs.get("password"):
+                raise serializers.ValidationError({"password": "Set a password for the new user."})
             attrs["email"] = email
             attrs["username"] = email
         else:
@@ -58,10 +60,9 @@ class UserSerializer(serializers.ModelSerializer):
         user = User(**validated_data)
         if user.role_id is None:
             user.role = super_admin_role()  # single-role setup: every user is a Super Admin
-        if password:
-            user.set_password(password)
-        else:
-            user.set_unusable_password()
+        user.set_password(password)
+        user.email_verified = True  # added by an administrator; there is no self sign-up
+        user.is_active = True
         user.save()
         return user
 

@@ -28,7 +28,7 @@ for AVR Foods (idli and dosa batter manufacturing and B2B distribution).
 | Payments | Manual receipts split across invoices, advances, voids, customer and supplier ledgers |
 | Reports | 22 sales, production, inventory and finance reports with Excel and PDF export |
 | People | Employees and monthly attendance with lock and export |
-| Admin | Email sign-up with verification code, single Super Admin role, audit log, company and invoice settings |
+| Admin | Users added by an administrator (no public sign-up), single Super Admin role, audit log, company and invoice settings |
 
 ## Repository layout
 
@@ -87,9 +87,10 @@ OpenAPI validation.
 
 ## Roles
 
-There is one role, **Super Admin**, with full access. `seed_initial_data` creates it, and every user gets it: a sign-up
-as soon as its email is verified, and accounts added under **Users**. There is no approval step, so anyone who can
-reach the site and verify an email gets full access. Deactivate an account under **Users** to block it.
+There is one role, **Super Admin**, with full access. `seed_initial_data` creates it, and every user gets it.
+There is no public sign-up. The first account is created by `python manage.py create_admin` from `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` (it runs automatically on every Render deploy and does nothing once the account exists). After that,
+a Super Admin adds staff under **Users → Add user**. Deactivate an account under **Users** to block it.
 
 The per-module permission engine is still in place (`apps/users/roles.py`); the tests use narrower test-only roles
 to prove it restricts access, so limited roles can be brought back later.

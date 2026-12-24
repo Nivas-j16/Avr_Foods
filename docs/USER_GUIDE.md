@@ -10,8 +10,8 @@ role allows; if something is missing, ask your administrator.
 - **Forgot password:** click **Forgot password?**, enter your email, then enter the code and a new password.
   Resetting your password signs you out everywhere else.
 
-**New staff:** click **Create an account**, fill in your name, email and a password, and enter the code sent to
-your email. You can then sign in straight away with full access (every user is a Super Admin).
+**New staff:** there is no sign-up page. Ask an administrator to add you under **Users → Add user**. They give you
+your email and password; you can change the password any time with **Forgot password?**.
 
 ## Setting up (administrators, once)
 
@@ -23,7 +23,7 @@ your email. You can then sign in straight away with full access (every user is a
 4. **Suppliers** and **Raw materials** (rice, urad dal, fenugreek, salt, packaging).
 5. **Production → Recipes:** for each product, how much of each raw material one unit needs
    (for example 0.6 KG rice and 0.2 KG urad dal per 1 KG of idli batter).
-6. **Users:** see everyone who has signed up. Deactivate anyone who should no longer have access.
+6. **Users:** click **Add user** to give staff an account (name, email, password). Deactivate anyone who should no longer have access.
 
 ## The daily flow
 
@@ -64,7 +64,9 @@ entry appears in the stock movement history.
    invoiced. You can also make a direct invoice without an order.
 2. Check the draft and the preview, then **Finalize**. The invoice gets its number (e.g. `AVR/2026-27/0001`)
    and can no longer be changed.
-3. **Open PDF** to print or email it.
+3. **Open PDF** to print it, or **Send email** to email the PDF to the customer. The address comes from the
+   customer's record, and you can change it, add a Cc and a short message. Each email sent is listed on the
+   invoice under **Emails sent**. Only finalised invoices can be emailed.
 4. If a finalised invoice is wrong, **Cancel** it with a reason and issue a new one. Cancelled invoices are kept.
 
 ### 6. Record payments (Payments)

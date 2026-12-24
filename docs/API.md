@@ -21,8 +21,8 @@ POST /api/auth/login/
 Send `Authorization: Bearer <access>` on every other request. Access tokens last 30 minutes. Get a new pair with
 `POST /api/auth/refresh/ {"refresh": "..."}`; the old refresh token stops working. `POST /api/auth/logout/` revokes it.
 
-Other sign-in endpoints: `otp/request/` and `otp/login/` (email code), `password/reset/`, `signup/`,
-`signup/verify/`, `signup/resend/`, `me/`.
+Other sign-in endpoints: `otp/request/` and `otp/login/` (email code), `password/reset/`, `me/`.
+There is no public sign-up: accounts are created with `POST /api/users/` (needs the `users` module).
 
 ## Permissions
 
@@ -50,7 +50,7 @@ State changes go through named actions so the server can enforce the rules and k
 | `orders/{id}/` | `confirm`, `cancel`; `orders/preview/` prices a basket without saving |
 | `production/batches/{id}/` | `start`, `consumption`, `output`, `quality`, `complete`, `cancel` |
 | `dispatch/{id}/` | `ready`, `dispatch`, `in-transit`, `deliver`, `fail`, `return`, `cancel`, `challan` (GET) |
-| `billing/invoices/{id}/` | `finalize`, `cancel`, `pdf` (GET); `billing/invoices/from-order/` |
+| `billing/invoices/{id}/` | `finalize`, `cancel`, `email` (POST `{to?, cc?, message?}`), `pdf` (GET); `billing/invoices/from-order/` |
 | `payments/customer-payments/{id}/` | `allocate`, `auto-allocate`, `void` |
 | `employees/attendance/` | `month/` (GET), `mark/`, `lock/` (POST lock, DELETE unlock), `export/` |
 

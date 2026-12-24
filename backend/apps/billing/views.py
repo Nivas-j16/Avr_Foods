@@ -11,12 +11,14 @@ from common.permissions import ModulePermission
 
 from . import services
 from .models import CompanySettings, Invoice
+from .emailing import pdf_filename, send_invoice_email
 from .pdf import render_invoice_pdf
 from .serializers import (
     CancelSerializer,
     CompanySettingsSerializer,
     FromOrderSerializer,
     InvoiceSerializer,
+    SendInvoiceEmailSerializer,
 )
 
 
@@ -37,11 +39,11 @@ class InvoiceViewSet(viewsets.ModelViewSet):
     module = "billing"
     serializer_class = InvoiceSerializer
     permission_classes = [ModulePermission]
-    queryset = Invoice.objects.select_related("customer", "sales_order").prefetch_related("items").order_by("-invoice_date", "-id")
+    queryset = Invoice.objects.select_related("customer", "sales_order").prefetch_related("items", "emails__sent_by").order_by("-invoice_date", "-id")
     filterset_class = InvoiceFilter
     search_fields = ["invoice_number", "customer__company_name", "customer__customer_code", "sales_order__order_number"]
     ordering_fields = ["invoice_date", "invoice_number", "grand_total"]
-    edit_actions = ("finalize", "cancel", "from_order")
+    edit_actions = ("finalize", "cancel", "from_order", "send_email")
 
     @staticmethod
     def _lines(validated):
@@ -105,10 +107,22 @@ class InvoiceViewSet(viewsets.ModelViewSet):
         invoice = self.get_object()
         company = CompanySettings.load()
         data = render_invoice_pdf(invoice, company)
-        name = (invoice.invoice_number or f"draft-{invoice.pk}").replace("/", "-")
         response = HttpResponse(data, content_type="application/pdf")
-        response["Content-Disposition"] = f'inline; filename="{name}.pdf"'
+        response["Content-Disposition"] = f'inline; filename="{pdf_filename(invoice)}"'
         return response
+
+    @extend_schema(request=SendInvoiceEmailSerializer, responses=InvoiceSerializer)
+    @action(detail=True, methods=["post"], url_path="email")
+    def send_email(self, request, pk=None):
+        """Email the finalized invoice PDF. `to` defaults to the customer's email address."""
+        invoice = self.get_object()
+        serializer = SendInvoiceEmailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        v = serializer.validated_data
+        to = v.get("to") or ([invoice.customer.email] if invoice.customer.email else [])
+        sent = send_invoice_email(invoice, to=to, cc=v.get("cc"), message=v.get("message", ""), user=request.user)
+        log_action(request.user, "email", invoice, changes={"to": sent.to, "cc": sent.cc})
+        return Response(InvoiceSerializer(self.get_object()).data)
 
 
 class CompanySettingsView(generics.RetrieveUpdateAPIView):

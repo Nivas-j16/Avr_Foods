@@ -136,7 +136,7 @@ export function Login() {
               </Button>
               <div className="flex justify-between text-sm">
                 <Link to="/forgot-password" className="text-forest hover:underline">Forgot password?</Link>
-                <Link to="/signup" className="text-forest hover:underline">Create an account</Link>
+                <span className="text-stone-500">No account? Ask your administrator.</span>
               </div>
             </form>
           )}

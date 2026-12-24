@@ -10,7 +10,6 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.audit_logs.services import log_action
-from apps.users.roles import super_admin_role
 from apps.users.models import LoginHistory, User
 from apps.users.serializers import RoleSerializer
 
@@ -37,7 +36,7 @@ def _client_ip(request):
 
 class OtpRequestSerializer(serializers.Serializer):
     email = serializers.EmailField()
-    purpose = serializers.ChoiceField(choices=EmailCode.Purpose.choices)
+    purpose = serializers.ChoiceField(choices=[EmailCode.Purpose.LOGIN, EmailCode.Purpose.PASSWORD_RESET])
 
 
 class OtpRequestView(APIView):
@@ -106,92 +105,6 @@ class OtpLoginView(APIView):
                 "is_super_admin": user.is_super_admin,
             },
         })
-
-
-class SignupSerializer(serializers.Serializer):
-    first_name = serializers.CharField(max_length=150)
-    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
-    email = serializers.EmailField()
-    password = serializers.CharField(write_only=True, min_length=8, max_length=128)
-    confirm_password = serializers.CharField(write_only=True)
-
-    def validate(self, attrs):
-        if attrs["password"] != attrs["confirm_password"]:
-            raise serializers.ValidationError({"confirm_password": "The passwords do not match."})
-        try:
-            validate_password(attrs["password"])
-        except DjangoValidationError as exc:
-            raise serializers.ValidationError({"password": list(exc.messages)})
-        attrs["email"] = attrs["email"].strip().lower()
-        if User.objects.filter(email__iexact=attrs["email"]).exists():
-            raise serializers.ValidationError({"email": "An account with this email already exists. Try signing in, or use Forgot password."})
-        # The email is the login name, so it is also stored as the internal username.
-        attrs["username"] = attrs["email"]
-        return attrs
-
-
-class SignupView(APIView):
-    """
-    Create an account. It stays inactive until the email is verified; verifying it makes the
-    account a Super Admin straight away (AVR Foods uses a single role, no approval step).
-    """
-
-    permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "otp"
-
-    @extend_schema(request=SignupSerializer, responses={201: dict})
-    def post(self, request):
-        serializer = SignupSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        v = serializer.validated_data
-        user = User(
-            username=v["username"], first_name=v["first_name"], last_name=v["last_name"],
-            email=v["email"], is_active=False, email_verified=False,
-        )
-        user.set_password(v["password"])
-        user.save()
-        issue_code(user, EmailCode.Purpose.SIGNUP)
-        return Response({"detail": f"We emailed a 6-digit code to {v['email']}. Enter it to verify your email."},
-                        status=status.HTTP_201_CREATED)
-
-
-class SignupVerifyView(APIView):
-    permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "otp"
-
-    @extend_schema(request=OtpLoginSerializer, responses={200: dict})
-    def post(self, request):
-        serializer = OtpLoginSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = User.objects.filter(email__iexact=serializer.validated_data["email"], email_verified=False).first()
-        try:
-            if user is None:
-                raise CodeError(GENERIC_CODE_ERROR)
-            verify_code(user, EmailCode.Purpose.SIGNUP, serializer.validated_data["code"])
-        except CodeError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        user.email_verified = True
-        user.is_active = True
-        user.role = super_admin_role()
-        user.save(update_fields=["email_verified", "is_active", "role"])
-        return Response({"detail": "Email verified. You can now sign in."})
-
-
-class SignupResendView(APIView):
-    permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "otp"
-
-    @extend_schema(request=OtpRequestSerializer, responses={200: dict})
-    def post(self, request):
-        serializer = OtpRequestSerializer(data={**request.data, "purpose": EmailCode.Purpose.SIGNUP})
-        serializer.is_valid(raise_exception=True)
-        user = User.objects.filter(email__iexact=serializer.validated_data["email"], email_verified=False).first()
-        if user is not None:
-            issue_code(user, EmailCode.Purpose.SIGNUP)
-        return Response({"detail": "If that sign-up is waiting for verification, a new code has been sent."})
 
 
 class PasswordResetSerializer(serializers.Serializer):

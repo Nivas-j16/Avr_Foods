@@ -40,7 +40,7 @@ git push -u origin main
    | `CSRF_TRUSTED_ORIGINS` | Same as `CORS_ALLOWED_ORIGINS` |
    | `ADMIN_URL` | An unguessable path for the Django admin, e.g. `manage-7f3k9/` |
    | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | The first Super Admin. Password at least 12 characters. |
-   | `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | SMTP for sign-up and reset codes (see Email below) |
+   | `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | SMTP for sign-in codes, reset codes and invoice emails (see Email below) |
 
 3. Deploy. Each deploy runs `migrate`, `seed_initial_data` and `create_admin` before the new version goes live.
    All three are safe to repeat.
@@ -72,7 +72,7 @@ Both platforms issue HTTPS certificates automatically. The API redirects HTTP to
 
 ## Email
 
-Sign-up verification, sign-in codes and password resets need working email. Any SMTP provider works:
+Sign-in codes, password resets and invoice emails need working email. Any SMTP provider works:
 
 | Provider | Host | Notes |
 |---|---|---|
@@ -88,7 +88,7 @@ Set `DEFAULT_FROM_EMAIL` to an address on your own domain, e.g. `AVR Foods <no-r
 2. **Settings:** company name, GSTIN, state, address, bank details, invoice prefix, logo
    (`frontend/public/avr-logo.png` works well).
 3. Products: add the HSN code to each product. Customers: check GSTIN and state (they decide CGST+SGST vs IGST).
-4. Create staff accounts by having staff sign up and verify their email; they get full access (Super Admin).
+4. Sign in with `ADMIN_EMAIL`, then add staff under **Users → Add user**. Every user has full access (Super Admin).
 5. Confirm a backup exists (see [OPERATIONS.md](OPERATIONS.md)).
 
 ## Updating

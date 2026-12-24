@@ -6,7 +6,7 @@ from apps.customers.models import Customer, CustomerAddress
 from apps.orders.models import SalesOrder, SalesOrderItem
 from apps.products.models import Product
 
-from .models import CompanySettings, Invoice, InvoiceItem
+from .models import CompanySettings, Invoice, InvoiceEmail, InvoiceItem
 
 
 class InvoiceLineInputSerializer(serializers.Serializer):
@@ -34,10 +34,28 @@ class InvoiceItemSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class InvoiceEmailSerializer(serializers.ModelSerializer):
+    sent_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = InvoiceEmail
+        fields = ["id", "to", "cc", "sent_by_name", "sent_at"]
+
+    def get_sent_by_name(self, obj) -> str:
+        return obj.sent_by.get_full_name() or obj.sent_by.email if obj.sent_by else ""
+
+
+class SendInvoiceEmailSerializer(serializers.Serializer):
+    to = serializers.ListField(child=serializers.EmailField(), required=False, max_length=5)
+    cc = serializers.ListField(child=serializers.EmailField(), required=False, max_length=5)
+    message = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+
+
 class InvoiceSerializer(serializers.ModelSerializer):
     customer = serializers.PrimaryKeyRelatedField(queryset=Customer.objects.all(), required=False)
     customer_name = serializers.CharField(source="customer.company_name", read_only=True)
     customer_code = serializers.CharField(source="customer.customer_code", read_only=True)
+    customer_email = serializers.EmailField(source="customer.email", read_only=True)
     sales_order = serializers.PrimaryKeyRelatedField(queryset=SalesOrder.objects.all(), required=False, allow_null=True)
     order_number = serializers.CharField(source="sales_order.order_number", read_only=True, default=None)
     # Input: which of the customer's addresses to ship to. Output of the address text is the snapshot field below.
@@ -46,17 +64,18 @@ class InvoiceSerializer(serializers.ModelSerializer):
     items = InvoiceItemSerializer(many=True, read_only=True)
     balance_due = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
     payment_status = serializers.CharField(read_only=True)
+    emails = InvoiceEmailSerializer(many=True, read_only=True)
 
     class Meta:
         model = Invoice
         fields = [
             "id", "invoice_number", "fy_label", "status", "payment_status", "invoice_date", "due_date",
-            "customer", "customer_name", "customer_code", "sales_order", "order_number",
+            "customer", "customer_name", "customer_code", "customer_email", "sales_order", "order_number",
             "ship_to", "billing_name", "billing_address", "customer_gstin", "place_of_supply",
             "supply_type", "delivery_address", "terms", "subtotal", "discount_total",
             "taxable_total", "cgst_total", "sgst_total", "igst_total", "gst_total", "round_off",
             "grand_total", "amount_in_words", "amount_paid", "balance_due", "notes",
-            "finalized_at", "cancelled_at", "cancel_reason", "items", "lines", "created_at", "updated_at",
+            "finalized_at", "cancelled_at", "cancel_reason", "emails", "items", "lines", "created_at", "updated_at",
         ]
         read_only_fields = [
             "invoice_number", "fy_label", "status", "due_date", "billing_name", "billing_address",
